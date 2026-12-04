@@ -13,6 +13,8 @@ from services.tarefa_service import (
     TarefaService,
     UsuarioInvalidoError,
 )
+from datetime import datetime, timedelta
+from typing import Optional
 
 router = APIRouter()
 
@@ -108,4 +110,16 @@ def concluidas_por_dia(
 
     sql = """ SELECT DATE(data_conclusao) AS dia, COUNT(*) AS total_cocluidas
                 FROM tarefas
-                WHERE status = 'concluida' AND data_conclusao is NOT NULL AND data_conclusao
+                WHERE status = 'concluida' AND data_conclusao is NOT NULL AND data_conclusao BETWEEN ? AND ?
+                GROUP BY DATE(data_conclusao)
+                ORDER BY dia"""
+    with get_connection() as conn:
+        linhas = conn.execute(sql, (inicio.isoformat()), (fim.isoformat())).fetchall()
+        contagem = {linha['dia']: linha['total_concluidas'] for linha in linhas}
+
+        resultado = []
+        dia = inicio
+        while dia <= fim:
+            resultado.append({'dia': dia.isoformat(), 'total_concluidas': contagem.get(dia.isoformat(),0)})
+            dia += timedelta(days=1)
+        return resultado
