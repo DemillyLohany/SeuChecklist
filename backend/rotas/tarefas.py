@@ -96,3 +96,16 @@ def deletar_tarefas(
         raise HTTPException(status_code=403, detail=str(erro)) from erro
 
     return {"Mensagem": "Tarefa removida com sucesso"}
+
+
+@router.get("tarefas/concluidas_por_dia")
+def concluidas_por_dia(
+    inicio: Optional[datetime] = Query(None),
+    fim: Optional[datetime] = Query(None)):
+
+    fim = fim or datetime.today()
+    inicio = inicio or (fim - timedelta (days = 7))
+
+    sql = """ SELECT DATE(data_conclusao) AS dia, COUNT(*) AS total_cocluidas
+                FROM tarefas
+                WHERE status = 'concluida' AND data_conclusao is NOT NULL AND data_conclusao
