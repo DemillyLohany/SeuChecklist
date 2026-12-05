@@ -17,7 +17,6 @@ from services.usuario_service import (
 
 router = APIRouter()
 
-
 @router.post("/usuarios")
 def cadastrar_usuario(
     usuario: UsuarioCria,
@@ -81,3 +80,4 @@ def deletar_usuario(
 ):
     UsuarioService(UsuarioRepository(session)).excluir(usuario_atual)
     return {"mensagem": "Conta deletada com sucesso"}
+

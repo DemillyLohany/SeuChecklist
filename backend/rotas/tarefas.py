@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import date
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session
 from typing import Annotated
 from models.usuario_model import Usuarios
 from models.tarefa_model import Tarefas
-from schemas.tarefa_schema import TarefasCria, TarefasUpdate
+from schemas.tarefa_schema import TarefasCria, TarefasUpdate, ConcluidasPorDia
 from autenticacao.security import obter_usuario_atual
 from database import get_session
 from repositories.tarefa_repository import TarefaRepository
@@ -12,9 +13,8 @@ from services.tarefa_service import (
     TarefaSemPermissaoError,
     TarefaService,
     UsuarioInvalidoError,
+    PeriodoInvalidoError
 )
-from datetime import datetime, timedelta
-from typing import Optional
 
 router = APIRouter()
 
@@ -44,6 +44,22 @@ def ler_tarefas(
     try:
         return TarefaService(TarefaRepository(session)).listar(usuario_atual.id)
     except UsuarioInvalidoError as erro:
+        raise HTTPException(status_code=400, detail=str(erro)) from erro
+
+
+@router.get('/tarefas/concluidas_por_dia', response_model=list[ConcluidasPorDia])
+def concluidas_por_dia(
+    usuario_atual: Annotated[Usuarios, Depends(get_session)],
+    session: Annotated[Session, Depends(get_session)],
+    inicio: Annotated[date | None, Query(description="Data inicial (AAAA-MM-DD)")] = None,
+    fim: Annotated[date | None, Query(description="Data final (AAAA-MM-DD)")] = None,
+) -> list[ConcluidasPorDia]:
+
+    try:
+        return TarefaService(TarefaRepository(session)).concluidas_por_dia(
+            usuario_atual.id, inicio, fim
+        )
+    except (UsuarioInvalidoError, PeriodoInvalidoError) as erro:
         raise HTTPException(status_code=400, detail=str(erro)) from erro
 
 
@@ -98,28 +114,3 @@ def deletar_tarefas(
         raise HTTPException(status_code=403, detail=str(erro)) from erro
 
     return {"Mensagem": "Tarefa removida com sucesso"}
-
-
-@router.get("tarefas/concluidas_por_dia")
-def concluidas_por_dia(
-    inicio: Optional[datetime] = Query(None),
-    fim: Optional[datetime] = Query(None)):
-
-    fim = fim or datetime.today()
-    inicio = inicio or (fim - timedelta (days = 7))
-
-    sql = """ SELECT DATE(data_conclusao) AS dia, COUNT(*) AS total_cocluidas
-                FROM tarefas
-                WHERE status = 'concluida' AND data_conclusao is NOT NULL AND data_conclusao BETWEEN ? AND ?
-                GROUP BY DATE(data_conclusao)
-                ORDER BY dia"""
-    with get_connection() as conn:
-        linhas = conn.execute(sql, (inicio.isoformat()), (fim.isoformat())).fetchall()
-        contagem = {linha['dia']: linha['total_concluidas'] for linha in linhas}
-
-        resultado = []
-        dia = inicio
-        while dia <= fim:
-            resultado.append({'dia': dia.isoformat(), 'total_concluidas': contagem.get(dia.isoformat(),0)})
-            dia += timedelta(days=1)
-        return resultado

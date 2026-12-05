@@ -13,3 +13,7 @@ class TarefasUpdate(SQLModel):
     titulo: Optional[str] = None
     status: Optional[StatusTarefa] = None
     data_entrega: Optional[date] = None
+
+class ConcluidasPorDia(SQLModel):
+    dia: date
+    total_concluidas: int
