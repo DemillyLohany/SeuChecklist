@@ -13,7 +13,7 @@ from services.tarefa_service import (
     TarefaSemPermissaoError,
     TarefaService,
     UsuarioInvalidoError,
-    PeriodoInvalidoError
+    PeriodoInvalido
 )
 
 router = APIRouter()
@@ -49,7 +49,7 @@ def ler_tarefas(
 
 @router.get('/tarefas/concluidas_por_dia', response_model=list[ConcluidasPorDia])
 def concluidas_por_dia(
-    usuario_atual: Annotated[Usuarios, Depends(get_session)],
+    usuario_atual: Annotated[Usuarios, Depends(obter_usuario_atual)],
     session: Annotated[Session, Depends(get_session)],
     inicio: Annotated[date | None, Query(description="Data inicial (AAAA-MM-DD)")] = None,
     fim: Annotated[date | None, Query(description="Data final (AAAA-MM-DD)")] = None,
@@ -59,9 +59,22 @@ def concluidas_por_dia(
         return TarefaService(TarefaRepository(session)).concluidas_por_dia(
             usuario_atual.id, inicio, fim
         )
-    except (UsuarioInvalidoError, PeriodoInvalidoError) as erro:
+    except (UsuarioInvalidoError, PeriodoInvalido) as erro:
         raise HTTPException(status_code=400, detail=str(erro)) from erro
 
+
+@router.get('/tarefas/dashboard')
+def dashboard(
+    usuario_atual: Annotated[Usuarios, Depends(obter_usuario_atual)],
+    session: Annotated[Session, Depends(get_session)],
+):
+    try:
+        return TarefaService(TarefaRepository(session)).gerar_dashboard(
+            usuario_atual.id
+        )
+    except UsuarioInvalidoError as erro:
+        raise HTTPException(status_code=400, detail=str(erro)) from erro
+    
 
 # Ler uma tarefa específica - read by id
 @router.get('/tarefas/{id}', response_model=Tarefas)

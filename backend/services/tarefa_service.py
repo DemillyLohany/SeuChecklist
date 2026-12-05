@@ -27,9 +27,17 @@ class TarefaService:
     """Concentra as regras de negócio e os casos de uso de tarefas."""
 
     @staticmethod
-    def _local_para_utc(data:datetime) -> datetime:
-       data_local = data.replace(tzinfo=FUSO_HORARIO)
-       return data_local.astimezone(timezone.utc) 
+    def _local_para_utc(data: datetime) -> datetime:
+        data_local = data.replace(tzinfo=FUSO_HORARIO)
+        return data_local.astimezone(timezone.utc) 
+
+
+    @staticmethod
+    def _utc_para_dia_local(data: datetime) -> date:
+        if data.tzinfo is None:
+            data = data.replace(tzinfo=timezone.utc)
+
+        return data.astimezone(FUSO_HORARIO).date()
 
     def __init__(self, repository: TarefaRepository):
         self.repository = repository
@@ -104,14 +112,7 @@ class TarefaService:
             round(len(concluidas)/total*100,2)
             if total > 0 else 0
         )
-        concluidas_por_dia = {}
-        
-        for tarefa in concluidas:
-            if tarefa.data_entrega_real is not None:
-                dia = tarefa.data_entrega_real.date()
-                concluidas_por_dia[dia] = (
-                    concluidas_por_dia.get(dia,0)+1
-                )
+        concluidas_por_dia = self.concluidas_por_dia(usuario_id)
         return{
             "total": total,
             "concluidas": len(concluidas),
@@ -121,10 +122,10 @@ class TarefaService:
             "taxa_conclusao": taxa_conclusao,
             "concluidas_por_dia":[
                 {
-                    "dia":dia.isoformat(),
-                    "total_concluidas": quantidade
+                    "dia":item.dia.isoformat(),
+                    "total_concluidas": item.total_concluidas
                 }
-                for dia,quantidade in sorted (concluidas_por_dia.items())
+                for item in concluidas_por_dia
             ]
         }
 
