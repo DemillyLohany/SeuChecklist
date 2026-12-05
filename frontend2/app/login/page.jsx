@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+
 import styles from './login.module.css';
 import Footer from '../components/footer';
 import Header from '../components/header';
@@ -17,11 +18,10 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMensagem(''); // Limpa mensagens de erro anteriores
+    setMensagem('');
     setCarregando(true);
 
     try {
-      // Limpa dados de sessões antigas no navegador antes de tentar o novo login
       localStorage.removeItem('access_token');
       localStorage.removeItem('refresh_token');
 
@@ -40,27 +40,32 @@ export default function Login() {
       const resultado = await response.json().catch(() => null);
 
       if (response.ok && resultado?.access_token) {
-        // Salva os novos tokens no localStorage
         localStorage.setItem('access_token', resultado.access_token);
+
         if (resultado.refresh_token) {
-          localStorage.setItem('refresh_token', resultado.refresh_token);
+          localStorage.setItem(
+            'refresh_token',
+            resultado.refresh_token
+          );
         }
 
-        // Redireciona para a lista de tarefas
-        router.push('/tarefas');
+        router.push('/dashboard');
       } else {
-        // Trata a mensagem de erro que vem do backend (FastAPI)
         if (typeof resultado?.detail === 'string') {
           setMensagem(resultado.detail);
         } else if (Array.isArray(resultado?.detail)) {
-          setMensagem(resultado.detail[0]?.msg || 'Dados inválidos.');
+          setMensagem(
+            resultado.detail[0]?.msg || 'Dados inválidos.'
+          );
         } else {
           setMensagem('E-mail ou senha incorretos.');
         }
       }
     } catch (erro) {
       console.error('Erro de conexão:', erro);
-      setMensagem('Não foi possível conectar ao servidor. Verifique sua conexão.');
+      setMensagem(
+        'Não foi possível conectar ao servidor. Verifique sua conexão.'
+      );
     } finally {
       setCarregando(false);
     }
@@ -69,20 +74,24 @@ export default function Login() {
   return (
     <div className={styles.wrapper}>
       <Header />
-      
+
       <main className={styles.page}>
         <div className={styles.formContainer}>
           <div className={styles.formBox}>
-            <h1 className={styles.title}>Faça login!</h1>
+            <h1 className={styles.title}>
+              Faça login!
+            </h1>
 
-            {/* Exibição visual de erro padronizada com o globals.css */}
             {mensagem && (
               <div className="error-message">
                 {mensagem}
               </div>
             )}
 
-            <form className={styles.form} onSubmit={handleSubmit}>
+            <form
+              className={styles.form}
+              onSubmit={handleSubmit}
+            >
               <input
                 className={styles.input}
                 type="email"
@@ -112,9 +121,14 @@ export default function Login() {
 
             <p className={styles.registerText}>
               Não possui uma conta?{' '}
-              <Link href="/cadastro" className={styles.link}>
+
+              <Link
+                href="/cadastro"
+                className={styles.link}
+              >
                 Clique aqui
               </Link>{' '}
+
               e faça seu cadastro!
             </p>
           </div>

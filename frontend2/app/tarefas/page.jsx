@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation';
 
 import Footer from '../components/footer';
 import Header from '../components/header';
+import Pomodoro from './pomodoro';
 import styles from './tarefas.module.css';
 
-const ENDERECO_API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const ENDERECO_API =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 const PRIORIDADES = ['Alta', 'Média', 'Baixa'];
 
@@ -17,7 +19,20 @@ const ORDENACOES = [
   { valor: 'importancia', rotulo: 'Importância e urgência' },
 ];
 
-// pega o token que foi salvo no login
+const FORMULARIO_VAZIO = {
+  titulo: '',
+  descricao: '',
+  prioridade: 'Média',
+  status: 'Pendente',
+  data_entrega: '',
+};
+
+const CLASSE_PRIORIDADE = {
+  Alta: styles.prioridadeAlta,
+  Média: styles.prioridadeMedia,
+  Baixa: styles.prioridadeBaixa,
+};
+
 function obterToken() {
   if (typeof window === 'undefined') {
     return null;
@@ -81,7 +96,10 @@ async function chamarApi(caminho, opcoes = {}) {
   }
 
   if (resposta.status === 401) {
-    const erro = new Error('Sua sessão expirou. Entre novamente para continuar.');
+    const erro = new Error(
+      'Sua sessão expirou. Entre novamente para continuar.'
+    );
+
     erro.semToken = true;
     throw erro;
   }
@@ -94,7 +112,9 @@ async function chamarApi(caminho, opcoes = {}) {
     }
 
     if (Array.isArray(dados?.detail)) {
-      throw new Error(dados.detail[0]?.msg || 'Confira os dados enviados.');
+      throw new Error(
+        dados.detail[0]?.msg || 'Confira os dados enviados.'
+      );
     }
 
     throw new Error('Não foi possível concluir a operação.');
@@ -102,19 +122,6 @@ async function chamarApi(caminho, opcoes = {}) {
 
   return dados;
 }
-
-const CLASSE_PRIORIDADE = {
-  Alta: styles.prioridadeAlta,
-  Média: styles.prioridadeMedia,
-  Baixa: styles.prioridadeBaixa,
-};
-
-const FORMULARIO_VAZIO = {
-  titulo: '',
-  descricao: '',
-  prioridade: 'Média',
-  data_entrega: '',
-};
 
 function IconeLapis() {
   return (
@@ -135,16 +142,32 @@ function IconeLixeira() {
   );
 }
 
-function LinhaTarefa({ tarefa, ocupada, aoConcluir, aoEditar, aoExcluir }) {
+function LinhaTarefa({
+  tarefa,
+  ocupada,
+  aoConcluir,
+  aoEditar,
+  aoExcluir,
+}) {
   const concluida = tarefa.status === 'Concluída';
   const processando = ocupada === tarefa.id;
 
   return (
-    <li className={`${styles.itemTarefa} ${concluida ? styles.itemConcluido : ''}`}>
+    <li
+      className={`${styles.itemTarefa} ${
+        concluida ? styles.itemConcluido : ''
+      }`}
+    >
       <button
         type="button"
-        className={`${styles.botaoCheck} ${concluida ? styles.botaoCheckFeito : ''}`}
-        aria-label={concluida ? `Reabrir ${tarefa.titulo}` : `Concluir ${tarefa.titulo}`}
+        className={`${styles.botaoCheck} ${
+          concluida ? styles.botaoCheckFeito : ''
+        }`}
+        aria-label={
+          concluida
+            ? `Reabrir ${tarefa.titulo}`
+            : `Concluir ${tarefa.titulo}`
+        }
         aria-pressed={concluida}
         disabled={processando}
         onClick={() => aoConcluir(tarefa)}
@@ -157,10 +180,14 @@ function LinhaTarefa({ tarefa, ocupada, aoConcluir, aoEditar, aoExcluir }) {
       </button>
 
       <div className={styles.corpoTarefa}>
-        <p className={styles.nomeTarefa}>{tarefa.titulo}</p>
+        <p className={styles.nomeTarefa}>
+          {tarefa.titulo}
+        </p>
 
         {tarefa.descricao ? (
-          <p className={styles.descricaoTarefa}>{tarefa.descricao}</p>
+          <p className={styles.descricaoTarefa}>
+            {tarefa.descricao}
+          </p>
         ) : null}
 
         <div className={styles.datasTarefa}>
@@ -171,7 +198,9 @@ function LinhaTarefa({ tarefa, ocupada, aoConcluir, aoEditar, aoExcluir }) {
           </span>
 
           {concluida && tarefa.data_entrega_real ? (
-            <span>Conclusão: {formatarData(tarefa.data_entrega_real)}</span>
+            <span>
+              Conclusão: {formatarData(tarefa.data_entrega_real)}
+            </span>
           ) : null}
         </div>
       </div>
@@ -179,7 +208,8 @@ function LinhaTarefa({ tarefa, ocupada, aoConcluir, aoEditar, aoExcluir }) {
       <div className={styles.ladoDireito}>
         <span
           className={`${styles.etiquetaPrioridade} ${
-            CLASSE_PRIORIDADE[tarefa.prioridade] || styles.prioridadeMedia
+            CLASSE_PRIORIDADE[tarefa.prioridade] ||
+            styles.prioridadeMedia
           }`}
         >
           {tarefa.prioridade || 'Média'}
@@ -190,6 +220,7 @@ function LinhaTarefa({ tarefa, ocupada, aoConcluir, aoEditar, aoExcluir }) {
             type="button"
             aria-label={`Editar ${tarefa.titulo}`}
             title="Editar"
+            disabled={processando}
             onClick={() => aoEditar(tarefa)}
           >
             <IconeLapis />
@@ -223,20 +254,30 @@ function PainelTarefas({
   aoExcluir,
 }) {
   return (
-    <section className={`${styles.painel} ${classe || ''}`} aria-label={titulo}>
+    <section
+      className={`${styles.painel} ${classe || ''}`}
+      aria-label={titulo}
+    >
       <header className={styles.painelCabecalho}>
         <h2>
           {titulo}
-          <span className={styles.contadorPainel}>{carregando ? '·' : tarefas.length}</span>
+
+          <span className={styles.contadorPainel}>
+            {carregando ? '·' : tarefas.length}
+          </span>
         </h2>
 
         {extra}
       </header>
 
       {carregando ? (
-        <p className={styles.painelCarregando}>Carregando suas tarefas…</p>
+        <p className={styles.painelCarregando}>
+          Carregando suas tarefas…
+        </p>
       ) : tarefas.length === 0 ? (
-        <p className={styles.painelVazio}>{vazio}</p>
+        <p className={styles.painelVazio}>
+          {vazio}
+        </p>
       ) : (
         <ul className={styles.listaTarefas}>
           {tarefas.map((tarefa) => (
@@ -252,7 +293,10 @@ function PainelTarefas({
         </ul>
       )}
 
-      <span className={styles.pontinhosPainel} aria-hidden="true">
+      <span
+        className={styles.pontinhosPainel}
+        aria-hidden="true"
+      >
         •••
       </span>
     </section>
@@ -267,12 +311,27 @@ export default function PaginaTarefas() {
   const [salvando, setSalvando] = useState(false);
   const [ocupada, setOcupada] = useState(null);
   const [erro, setErro] = useState('');
-  const [filtroPrioridade, setFiltroPrioridade] = useState('todas');
-  const [ordenacao, setOrdenacao] = useState('criacao');
-  const [formularioAberto, setFormularioAberto] = useState(false);
-  const [erroDoFormulario, setErroDoFormulario] = useState('');
-  const [errosDeCampo, setErrosDeCampo] = useState({});
-  const [dadosDoFormulario, setDadosDoFormulario] = useState(FORMULARIO_VAZIO);
+
+  const [filtroPrioridade, setFiltroPrioridade] =
+    useState('todas');
+
+  const [ordenacao, setOrdenacao] =
+    useState('criacao');
+
+  const [formularioAberto, setFormularioAberto] =
+    useState(false);
+
+  const [tarefaEmEdicao, setTarefaEmEdicao] =
+    useState(null);
+
+  const [erroDoFormulario, setErroDoFormulario] =
+    useState('');
+
+  const [errosDeCampo, setErrosDeCampo] =
+    useState({});
+
+  const [dadosDoFormulario, setDadosDoFormulario] =
+    useState(FORMULARIO_VAZIO);
 
   const tratarFalha = useCallback(
     (falha) => {
@@ -299,10 +358,14 @@ export default function PaginaTarefas() {
     parametros.set('ordenar', ordenacao);
 
     try {
-      const resposta = await chamarApi(`/tarefas?${parametros.toString()}`);
+      const resposta = await chamarApi(
+        `/tarefas?${parametros.toString()}`
+      );
 
       if (!Array.isArray(resposta)) {
-        throw new Error('A resposta do servidor não está no formato esperado.');
+        throw new Error(
+          'A resposta do servidor não está no formato esperado.'
+        );
       }
 
       setTarefas(resposta);
@@ -338,23 +401,38 @@ export default function PaginaTarefas() {
     document.body.style.overflow = 'hidden';
 
     return () => {
-      document.removeEventListener('keydown', aoPressionarTecla);
+      document.removeEventListener(
+        'keydown',
+        aoPressionarTecla
+      );
+
       document.body.style.overflow = '';
     };
   }, [formularioAberto]);
 
   const dataDeHoje = pegarDataDeHoje();
 
-  const { concluidas, atrasadas, aFazer, taxaDeConclusao } = useMemo(() => {
+  const {
+    concluidas,
+    atrasadas,
+    aFazer,
+    taxaDeConclusao,
+  } = useMemo(() => {
     const estaAtrasada = (tarefa) =>
       tarefa.status !== 'Concluída' &&
       tarefa.data_entrega &&
       String(tarefa.data_entrega).slice(0, 10) < dataDeHoje;
 
-    const listaConcluidas = tarefas.filter((tarefa) => tarefa.status === 'Concluída');
+    const listaConcluidas = tarefas.filter(
+      (tarefa) => tarefa.status === 'Concluída'
+    );
+
     const listaAtrasadas = tarefas.filter(estaAtrasada);
+
     const listaAFazer = tarefas.filter(
-      (tarefa) => tarefa.status !== 'Concluída' && !estaAtrasada(tarefa)
+      (tarefa) =>
+        tarefa.status !== 'Concluída' &&
+        !estaAtrasada(tarefa)
     );
 
     return {
@@ -362,12 +440,15 @@ export default function PaginaTarefas() {
       atrasadas: listaAtrasadas,
       aFazer: listaAFazer,
       taxaDeConclusao: tarefas.length
-        ? Math.round((listaConcluidas.length / tarefas.length) * 100)
+        ? Math.round(
+            (listaConcluidas.length / tarefas.length) * 100
+          )
         : 0,
     };
   }, [tarefas, dataDeHoje]);
 
   function abrirFormulario() {
+    setTarefaEmEdicao(null);
     setDadosDoFormulario(FORMULARIO_VAZIO);
     setErrosDeCampo({});
     setErroDoFormulario('');
@@ -376,17 +457,44 @@ export default function PaginaTarefas() {
 
   function fecharFormulario() {
     setFormularioAberto(false);
+    setTarefaEmEdicao(null);
     setErrosDeCampo({});
     setErroDoFormulario('');
   }
 
   function atualizarCampo(campo, valor) {
-    setDadosDoFormulario((atual) => ({ ...atual, [campo]: valor }));
-    setErrosDeCampo((atual) => ({ ...atual, [campo]: '' }));
+    setDadosDoFormulario((atual) => ({
+      ...atual,
+      [campo]: valor,
+    }));
+
+    setErrosDeCampo((atual) => ({
+      ...atual,
+      [campo]: '',
+    }));
+
     setErroDoFormulario('');
   }
 
-  async function cadastrarTarefa(evento) {
+  function editarTarefa(tarefa) {
+    setTarefaEmEdicao(tarefa);
+
+    setDadosDoFormulario({
+      titulo: tarefa.titulo || '',
+      descricao: '',
+      prioridade: 'Média',
+      status: tarefa.status || 'Pendente',
+      data_entrega: tarefa.data_entrega
+        ? String(tarefa.data_entrega).slice(0, 10)
+        : '',
+    });
+
+    setErrosDeCampo({});
+    setErroDoFormulario('');
+    setFormularioAberto(true);
+  }
+
+  async function salvarFormulario(evento) {
     evento.preventDefault();
 
     if (salvando) {
@@ -396,7 +504,10 @@ export default function PaginaTarefas() {
     const titulo = dadosDoFormulario.titulo.trim();
 
     if (!titulo) {
-      setErrosDeCampo({ titulo: 'Informe o nome da tarefa.' });
+      setErrosDeCampo({
+        titulo: 'Informe o nome da tarefa.',
+      });
+
       document.getElementById('nome-tarefa')?.focus();
       return;
     }
@@ -405,15 +516,29 @@ export default function PaginaTarefas() {
     setErroDoFormulario('');
 
     try {
-      await chamarApi('/tarefas', {
-        method: 'POST',
-        body: JSON.stringify({
-          titulo,
-          descricao: dadosDoFormulario.descricao.trim() || null,
-          prioridade: dadosDoFormulario.prioridade,
-          data_entrega: dadosDoFormulario.data_entrega || null,
-        }),
-      });
+      if (tarefaEmEdicao) {
+        await chamarApi(`/tarefas/${tarefaEmEdicao.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            titulo,
+            status: dadosDoFormulario.status,
+            data_entrega:
+              dadosDoFormulario.data_entrega || null,
+          }),
+        });
+      } else {
+        await chamarApi('/tarefas', {
+          method: 'POST',
+          body: JSON.stringify({
+            titulo,
+            descricao:
+              dadosDoFormulario.descricao.trim() || null,
+            prioridade: dadosDoFormulario.prioridade,
+            data_entrega:
+              dadosDoFormulario.data_entrega || null,
+          }),
+        });
+      }
 
       fecharFormulario();
       await carregarTarefas();
@@ -437,7 +562,10 @@ export default function PaginaTarefas() {
       await chamarApi(`/tarefas/${tarefa.id}`, {
         method: 'PUT',
         body: JSON.stringify({
-          status: tarefa.status === 'Concluída' ? 'Pendente' : 'Concluída',
+          status:
+            tarefa.status === 'Concluída'
+              ? 'Pendente'
+              : 'Concluída',
         }),
       });
 
@@ -450,7 +578,9 @@ export default function PaginaTarefas() {
   }
 
   async function excluirTarefa(tarefa) {
-    const confirmado = window.confirm(`Remover a tarefa "${tarefa.titulo}"?`);
+    const confirmado = window.confirm(
+      `Remover a tarefa "${tarefa.titulo}"?`
+    );
 
     if (!confirmado) {
       return;
@@ -459,7 +589,10 @@ export default function PaginaTarefas() {
     setOcupada(tarefa.id);
 
     try {
-      await chamarApi(`/tarefas/${tarefa.id}`, { method: 'DELETE' });
+      await chamarApi(`/tarefas/${tarefa.id}`, {
+        method: 'DELETE',
+      });
+
       await carregarTarefas();
     } catch (falha) {
       tratarFalha(falha);
@@ -468,27 +601,29 @@ export default function PaginaTarefas() {
     }
   }
 
-  function editarTarefa(tarefa) {
-    router.push(`/tarefas/${tarefa.id}/editar`);
-  }
-
   return (
     <div className={styles.pagina}>
       <Header />
 
       <div className={styles.faixaFiltro}>
         <div className={styles.filtroInterno}>
-          <span className={styles.filtroRotulo}>Filtrar por:</span>
+          <span className={styles.filtroRotulo}>
+            Filtrar por:
+          </span>
 
           <button
             type="button"
             className={`${styles.botaoImportancia} ${
-              ordenacao === 'importancia' ? styles.botaoImportanciaAtivo : ''
+              ordenacao === 'importancia'
+                ? styles.botaoImportanciaAtivo
+                : ''
             }`}
             aria-pressed={ordenacao === 'importancia'}
             onClick={() =>
               setOrdenacao((atual) =>
-                atual === 'importancia' ? 'criacao' : 'importancia'
+                atual === 'importancia'
+                  ? 'criacao'
+                  : 'importancia'
               )
             }
           >
@@ -496,16 +631,26 @@ export default function PaginaTarefas() {
               <path d="M5 3.5h11l3.5 3.5v13.5H5z" />
               <path d="M8 11l1.8 1.8L13 9.6M8 16l1.8 1.8L13 14.6" />
             </svg>
+
             Importância e urgência
           </button>
 
-          <span className={styles.divisorFiltro} aria-hidden="true" />
+          <span
+            className={styles.divisorFiltro}
+            aria-hidden="true"
+          />
 
-          <div className={styles.grupoFiltro} role="group" aria-label="Filtrar por prioridade">
+          <div
+            className={styles.grupoFiltro}
+            role="group"
+            aria-label="Filtrar por prioridade"
+          >
             <button
               type="button"
               className={`${styles.pilulaFiltro} ${
-                filtroPrioridade === 'todas' ? styles.pilulaFiltroAtiva : ''
+                filtroPrioridade === 'todas'
+                  ? styles.pilulaFiltroAtiva
+                  : ''
               }`}
               aria-pressed={filtroPrioridade === 'todas'}
               onClick={() => setFiltroPrioridade('todas')}
@@ -518,10 +663,16 @@ export default function PaginaTarefas() {
                 key={prioridade}
                 type="button"
                 className={`${styles.pilulaFiltro} ${
-                  filtroPrioridade === prioridade ? styles.pilulaFiltroAtiva : ''
+                  filtroPrioridade === prioridade
+                    ? styles.pilulaFiltroAtiva
+                    : ''
                 }`}
-                aria-pressed={filtroPrioridade === prioridade}
-                onClick={() => setFiltroPrioridade(prioridade)}
+                aria-pressed={
+                  filtroPrioridade === prioridade
+                }
+                onClick={() =>
+                  setFiltroPrioridade(prioridade)
+                }
               >
                 {prioridade}
               </button>
@@ -530,9 +681,12 @@ export default function PaginaTarefas() {
 
           <label className={styles.selecaoOrdenar}>
             <span>Ordenar por</span>
+
             <select
               value={ordenacao}
-              onChange={(evento) => setOrdenacao(evento.target.value)}
+              onChange={(evento) =>
+                setOrdenacao(evento.target.value)
+              }
             >
               {ORDENACOES.map((opcao) => (
                 <option key={opcao.valor} value={opcao.valor}>
@@ -545,26 +699,34 @@ export default function PaginaTarefas() {
       </div>
 
       <main className={styles.conteudoTarefas}>
-        <header className={styles.cabecalhoLista}>
-          <h1>
-            Lista de Tarefas
-            <span className={styles.marcaCheck} aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="m5 12.5 4.5 4.5L19 7" />
-              </svg>
-            </span>
-          </h1>
+        <div className={styles.topoTarefas}>
+          <header className={styles.cabecalhoLista}>
+            <h1>
+              Lista de Tarefas
 
-          <p className={styles.linhaResumo}>
-            {carregando
-              ? 'Buscando suas tarefas…'
-              : `${tarefas.length} ${
-                  tarefas.length === 1 ? 'tarefa' : 'tarefas'
-                } · ${concluidas.length} concluída${
-                  concluidas.length === 1 ? '' : 's'
-                } · ${taxaDeConclusao}% de progresso`}
-          </p>
-        </header>
+              <span
+                className={styles.marcaCheck}
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 24 24">
+                  <path d="m5 12.5 4.5 4.5L19 7" />
+                </svg>
+              </span>
+            </h1>
+
+            <p className={styles.linhaResumo}>
+              {carregando
+                ? 'Buscando suas tarefas…'
+                : `${tarefas.length} ${
+                    tarefas.length === 1 ? 'tarefa' : 'tarefas'
+                  } · ${concluidas.length} concluída${
+                    concluidas.length === 1 ? '' : 's'
+                  } · ${taxaDeConclusao}% de progresso`}
+            </p>
+          </header>
+
+          <Pomodoro />
+        </div>
 
         {erro ? (
           <p className={styles.mensagemErro} role="alert">
@@ -589,7 +751,8 @@ export default function PaginaTarefas() {
                 className={styles.botaoAdicionar}
                 onClick={abrirFormulario}
               >
-                <span aria-hidden="true">＋</span> Adicionar
+                <span aria-hidden="true">＋</span>
+                Adicionar
               </button>
             }
           />
@@ -636,12 +799,17 @@ export default function PaginaTarefas() {
             className={styles.caixaModal}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="titulo-nova-tarefa"
+            aria-labelledby="titulo-formulario-tarefa"
           >
             <header className={styles.modalCabecalho}>
               <div>
-                <span className={styles.modalRotulo}>Nova atividade</span>
-                <h2 id="titulo-nova-tarefa">Adicionar tarefa</h2>
+                <span className={styles.modalRotulo}>
+                  {tarefaEmEdicao ? 'Minha atividade' : 'Nova atividade'}
+                </span>
+
+                <h2 id="titulo-formulario-tarefa">
+                  {tarefaEmEdicao ? 'Editar tarefa' : 'Adicionar tarefa'}
+                </h2>
               </div>
 
               <button
@@ -654,67 +822,121 @@ export default function PaginaTarefas() {
               </button>
             </header>
 
-            <form className={styles.formularioTarefa} onSubmit={cadastrarTarefa} noValidate>
+            <form
+              className={styles.formularioTarefa}
+              onSubmit={salvarFormulario}
+              noValidate
+            >
               <label htmlFor="nome-tarefa">
                 Tarefa
+
                 <input
                   id="nome-tarefa"
                   type="text"
                   maxLength={120}
                   value={dadosDoFormulario.titulo}
-                  onChange={(evento) => atualizarCampo('titulo', evento.target.value)}
+                  onChange={(evento) =>
+                    atualizarCampo('titulo', evento.target.value)
+                  }
                   placeholder="Ex.: revisar anotações"
                   autoComplete="off"
                   autoFocus
                   aria-invalid={Boolean(errosDeCampo.titulo)}
-                  aria-describedby={errosDeCampo.titulo ? 'erro-nome-tarefa' : undefined}
+                  aria-describedby={
+                    errosDeCampo.titulo
+                      ? 'erro-nome-tarefa'
+                      : undefined
+                  }
                 />
               </label>
 
               {errosDeCampo.titulo ? (
-                <span id="erro-nome-tarefa" className={styles.erroCampo} role="alert">
+                <span
+                  id="erro-nome-tarefa"
+                  className={styles.erroCampo}
+                  role="alert"
+                >
                   {errosDeCampo.titulo}
                 </span>
               ) : null}
 
-              <label htmlFor="descricao-tarefa">
-                Descrição <span>opcional</span>
-                <textarea
-                  id="descricao-tarefa"
-                  maxLength={500}
-                  rows={3}
-                  value={dadosDoFormulario.descricao}
-                  onChange={(evento) => atualizarCampo('descricao', evento.target.value)}
-                  placeholder="Adicione um detalhe que ajude você a começar"
-                />
-              </label>
+              {!tarefaEmEdicao && (
+                <label htmlFor="descricao-tarefa">
+                  Descrição <span>opcional</span>
+
+                  <textarea
+                    id="descricao-tarefa"
+                    maxLength={500}
+                    rows={3}
+                    value={dadosDoFormulario.descricao}
+                    onChange={(evento) =>
+                      atualizarCampo(
+                        'descricao',
+                        evento.target.value
+                      )
+                    }
+                    placeholder="Adicione um detalhe que ajude você a começar"
+                  />
+                </label>
+              )}
 
               <div className={styles.gradeFormulario}>
-                <label htmlFor="prioridade-tarefa">
-                  Prioridade
-                  <select
-                    id="prioridade-tarefa"
-                    value={dadosDoFormulario.prioridade}
-                    onChange={(evento) =>
-                      atualizarCampo('prioridade', evento.target.value)
-                    }
-                  >
-                    {PRIORIDADES.map((prioridade) => (
-                      <option key={prioridade} value={prioridade}>
-                        {prioridade}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {!tarefaEmEdicao && (
+                  <label htmlFor="prioridade-tarefa">
+                    Prioridade
+
+                    <select
+                      id="prioridade-tarefa"
+                      value={dadosDoFormulario.prioridade}
+                      onChange={(evento) =>
+                        atualizarCampo(
+                          'prioridade',
+                          evento.target.value
+                        )
+                      }
+                    >
+                      {PRIORIDADES.map((prioridade) => (
+                        <option
+                          key={prioridade}
+                          value={prioridade}
+                        >
+                          {prioridade}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {tarefaEmEdicao && (
+                  <label htmlFor="status-tarefa">
+                    Status
+
+                    <select
+                      id="status-tarefa"
+                      value={dadosDoFormulario.status}
+                      onChange={(evento) =>
+                        atualizarCampo('status', evento.target.value)
+                      }
+                    >
+                      <option value="Pendente">Pendente</option>
+                      <option value="Em Andamento">Em andamento</option>
+                      <option value="Concluída">Concluída</option>
+                    </select>
+                  </label>
+                )}
 
                 <label htmlFor="prazo-tarefa">
                   Prazo <span>opcional</span>
+
                   <input
                     id="prazo-tarefa"
                     type="date"
                     value={dadosDoFormulario.data_entrega}
                     onChange={(evento) =>
-                      atualizarCampo('data_entrega', evento.target.value)
+                      atualizarCampo(
+                        'data_entrega',
+                        evento.target.value
+                      )
                     }
                   />
                 </label>
@@ -735,8 +957,16 @@ export default function PaginaTarefas() {
                   Cancelar
                 </button>
 
-                <button type="submit" className={styles.botaoSalvar} disabled={salvando}>
-                  {salvando ? 'Salvando…' : 'Salvar tarefa'}
+                <button
+                  type="submit"
+                  className={styles.botaoSalvar}
+                  disabled={salvando}
+                >
+                  {salvando
+                    ? 'Salvando…'
+                    : tarefaEmEdicao
+                      ? 'Salvar alterações'
+                      : 'Salvar tarefa'}
                 </button>
               </div>
             </form>

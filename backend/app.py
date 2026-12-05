@@ -1,12 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# os modelos sao importados para ficarem registrados no sqlmodel
+# Os modelos são importados para ficarem registrados no SQLModel
 from models.tarefa_model import Tarefas
 from models.usuario_model import Usuarios
 
 from rotas.tarefas import router as tarefas_router
 from rotas.usuarios import router as usuarios_router
+
 
 app = FastAPI(
     title="SeuChecklist API",
@@ -18,6 +19,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
     ],
     allow_credentials=True,
     allow_methods=["*"],

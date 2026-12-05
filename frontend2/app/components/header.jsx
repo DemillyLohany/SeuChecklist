@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import styles from './header.module.css';
 
-// itens do menu do site
+//itens do menu do site
 const linksDoMenu = [
   {
     href: '/',
@@ -17,8 +17,8 @@ const linksDoMenu = [
     ),
   },
   {
-    href: '/relatorio',
-    rotulo: 'Relatório',
+    href: '/dashboard',
+    rotulo: 'Dashboard',
     icone: (
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="3" y="3" width="8" height="8" rx="2" />
@@ -55,11 +55,21 @@ export default function Header() {
 
   return (
     <header className={styles.cabecalho}>
-      <Link className={styles.marca} href="/" aria-label="SeuChecklist, início">
-        <img src="/logo-reference.png" alt="SeuChecklist" />
+      <Link
+        className={styles.marca}
+        href="/"
+        aria-label="SeuChecklist, início"
+      >
+        <img
+          src="/logo-reference.png"
+          alt="SeuChecklist"
+        />
       </Link>
 
-      <nav className={styles.menu} aria-label="Navegação principal">
+      <nav
+        className={styles.menu}
+        aria-label="Navegação principal"
+      >
         {linksDoMenu.map((item) => {
           const ativo =
             item.href === '/'
@@ -70,17 +80,25 @@ export default function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className={`${styles.linkMenu} ${ativo ? styles.linkAtivo : ''}`}
+              className={`${styles.linkMenu} ${
+                ativo ? styles.linkAtivo : ''
+              }`}
               aria-current={ativo ? 'page' : undefined}
             >
-              <span className={styles.iconeMenu}>{item.icone}</span>
+              <span className={styles.iconeMenu}>
+                {item.icone}
+              </span>
+
               <span>{item.rotulo}</span>
             </Link>
           );
         })}
       </nav>
 
-      <Link className={styles.botaoEntrar} href="/login">
+      <Link
+        className={styles.botaoEntrar}
+        href="/login"
+      >
         Entrar
       </Link>
     </header>

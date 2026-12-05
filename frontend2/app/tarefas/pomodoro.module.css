@@ -1,0 +1,138 @@
+.pomodoro {
+  width: min(100%, 490px);
+  flex: 0 1 490px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  margin: 0 0 28px;
+  border: 2px solid #c49ac0;
+  border-radius: 26px;
+  background: #fff;
+  color: #45213a;
+}
+
+.controles,
+.informacoes {
+  min-width: 0;
+  padding: 14px;
+}
+
+.informacoes {
+  background: #f1e9f0;
+  border-radius: 24px 0 0 24px;
+}
+
+.modos {
+  display: flex;
+  padding: 4px;
+  border-radius: 8px;
+  background: #f1e9f0;
+}
+
+.modos button {
+  flex: 1;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6f3c60;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.modos button[aria-pressed='true'] {
+  background: #45213a;
+  color: #fff;
+}
+
+.quadroRelogio {
+  margin: 12px auto 0;
+  padding: 10px;
+  border: 3px solid #c49ac0;
+  border-radius: 20px;
+  text-align: center;
+}
+
+.relogio {
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.acoes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.acoes button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #b88ab5;
+  border-radius: 50%;
+  background: #fff;
+  color: #45213a;
+  cursor: pointer;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #d8c3d6;
+}
+
+.cabecalho h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.simbolo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.tempos {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.tempos strong,
+.tempos span {
+  display: block;
+}
+
+.tempos strong {
+  font-size: 1.4rem;
+}
+
+.tempos span {
+  margin-top: 4px;
+  font-size: 0.68rem;
+}
+
+.aviso {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+}
+
+.aviso:empty {
+  display: none;
+}
+
+@media (max-width: 400px) {
+  .pomodoro {
+    grid-template-columns: 1fr;
+  }
+
+  .informacoes {
+    border-radius: 0;
+  }
+}
