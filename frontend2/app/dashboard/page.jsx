@@ -5,15 +5,24 @@ import { useState, useEffect } from 'react';
 import styles from './dashboard.module.css';
 import Footer from '../components/footer';
 import Header from '../components/header';
+import Grafico from '../components/Grafico'
 
 export default function Dashboard() {
   const [dados, setDados] = useState(null);
   const [loading, setLoading] = useState(true);
   const [mensagem, setMensagem] = useState('');
+  // const [token, setToken] = useState(undefined);
+  const [token, setToken] = useState(null);
+
+  useEffect(() => {
+    setToken(localStorage.getItem('access_token'));
+  }, []);
 
   async function carregarDashboard() {
-    const token = localStorage.getItem('access_token')
-    if (!token){
+    // const token = localStorage.getItem('access_token')
+    const tokenSalvo = localStorage.getItem('access_token');
+    setToken(tokenSalvo);
+    if (!tokenSalvo){
       setMensagem('Faça login novamente, a sua sessão expirou!')
       setLoading(false);
       return;
@@ -21,7 +30,7 @@ export default function Dashboard() {
     try {
         const response = await fetch('http://localhost:8000/tarefas/dashboard', {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${tokenSalvo}`,
             Accept: 'application/json',
           },
           });
@@ -47,6 +56,7 @@ export default function Dashboard() {
       <Header />
       <main className={styles.page}>
         <div className={styles.resumo}>
+          
           <div className={styles.tituloresumo}>
             <h3>Resumo Geral</h3>
           </div>
@@ -54,7 +64,7 @@ export default function Dashboard() {
           <div className={styles.topicosresumo}>
             <div className={`${styles.topicoresumo} ${styles.tarefascriadas}`}>
               <div className={styles.imagemresumo}>
-                {/* Imagem */}
+                <img src="/imagens/tarefascriadas.png" alt="Tarefas criadas" />
               </div>
               <div className={styles.textosresumo}>
                 <h3>{dados?.total ?? 0}</h3>
@@ -63,7 +73,7 @@ export default function Dashboard() {
             </div>
             <div className={`${styles.topicoresumo} ${styles.tarefasconcluidas}`}>
               <div className={styles.imagemresumo}>
-                {/* Imagem */}
+                <img src="/imagens/tarefasconcluidas.png" alt="Ícone de tarefas concluidas" />
               </div>
               <div className={styles.textosresumo}>
                 <h3>{dados?.concluidas ?? 0}</h3>
@@ -72,7 +82,7 @@ export default function Dashboard() {
             </div>
             <div className={`${styles.topicoresumo} ${styles.taxadeconclusao}`}>
               <div className={styles.imagemresumo}>
-                {/* Imagem */}
+                <img src="/imagens/taxaconcluidas.png" alt="Ícone de taxa de conclusão" />
               </div>
               <div className={styles.textosresumo}>
                 <h3>{dados?.taxa_conclusao ?? 0}%</h3>
@@ -81,7 +91,7 @@ export default function Dashboard() {
             </div>
             <div className={`${styles.topicoresumo} ${styles.tarefaspendentes}`}>
               <div className={styles.imagemresumo}>
-                {/* Imagem */}
+                <img src="/imagens/tarefaspendentes.png" alt="Ícone de tarefas pendentes" />
               </div>
               <div className={styles.textosresumo}>
                 <h3>{dados?.pendentes ?? 0}</h3>
@@ -91,9 +101,43 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div>
-          
+        {/* <div style={{width: '100%'}}> */}
+          {/* {token && <Grafico token={token} />} */}
+        {/* </div> */}
+
+        <div className={styles.graficocontainer}>
+          {token && <Grafico token={token} />}
         </div>
+
+        <div className={styles.caixaquejuntadesempenhoemotivacao}>
+          <div className={styles.caixadesempenho}> 
+            <div className={styles.titulodesempenho}>
+              <h3>Análise do seu desempenho</h3>
+            </div>
+
+            <div className={styles.dadosdesempenho}>
+              <div className={styles.frasedesempenho}>
+                <p>Você concluiu {dados?.taxa_conclusao ?? 0}% das tarefas planejadas para essa semana!</p> <br />
+                <p>Você tem {dados?.pendentes ?? 0} tarefas pendentes. Que tal priorizá-las?</p>
+              </div>
+
+              <div className={styles.imagemdesempenho}>
+                <img src="/imagens/imagemdesempenho.png" alt="Ícone de desempenho" />
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.caixafrasemotivacional}>
+            <div className={styles.frasemotivacional}>
+              <p>Pequenas ações diárias levam a grandes conquistas!</p>
+            </div>
+            <div className={styles.imagemmotivacional}>
+              <img src="/imagens/imagemmotivacional.png" alt="Ícone de mensagem motivacional" />
+            </div>
+          </div>
+        </div>
+
+        
       </main>
       <Footer />
       </div>

@@ -1,3 +1,9 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
 .resumo {
     width: 80%;
     margin: 0 auto;
@@ -16,6 +22,8 @@
     display: flex;
     align-items: center;
     border-radius: 12px;
+    padding: 15px 20px;
+    gap: 10px;
 }
 
 .topicosresumo{
@@ -35,4 +43,90 @@
 }
 .tarefaspendentes{
     background-color: #f3d7c6;
+}
+
+.imagemresumo img {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.caixadesempenho{
+    width: 40%;
+
+    display: grid;
+    gap: 20px;
+    align-items: center;
+    justify-items: center;
+    border-radius: 12px;
+    border: 2px solid #bb98b8;
+    background-color: #efefef;
+    padding: 20px;
+    flex: 2;
+}
+.dadosdesempenho{
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    padding: 15px 20px;
+    gap: 30px;
+}
+
+.imagemdesempenho img {
+    width: 70px;
+    height: 70px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.frasedesempenho{
+    background-color: #e2d9e1;
+    padding: 20px 70px;
+    border-radius: 12px;
+    gap: 10px;
+}
+/* .frasedesempenho p + p{
+    margin-bottom: 15px;
+} */
+
+.caixafrasemotivacional{
+    width: 30%;
+
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    justify-items: center;
+    border-radius: 12px;
+    background-color: #bb98b8;
+    padding: 20px;
+    flex: 1;
+}
+.frasemotivacional p{
+    color: #5e3b5b;
+}
+
+.frasemotivacional{
+    gap: 50px;
+}
+
+.imagemmotivacional img {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.caixaquejuntadesempenhoemotivacao{
+    width: 80%;
+    margin: 0 auto;
+    display: flex;
+    gap: 30px;
+}
+
+.graficocontainer {
+    width: 80%;
+    margin: 0 auto;
 }
