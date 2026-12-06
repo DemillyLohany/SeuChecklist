@@ -29,6 +29,7 @@ export default function Perfil() {
   const [erros, setErros] = useState({});
   const [precisaLogin, setPrecisaLogin] = useState(false);
   const router = useRouter();
+  const [resumo, setResumo] = useState(null);
 
   const carregarPerfil = useCallback(async () => {
     setLoading(true);
@@ -87,6 +88,8 @@ export default function Perfil() {
         return;
       }
 
+      // setResumo(dados);
+
       const nome = typeof dados.nome === 'string' ? dados.nome.trim() : '';
       const email = typeof dados.email === 'string' ? dados.email.trim() : '';
       const novosErros = {};
@@ -103,6 +106,20 @@ export default function Perfil() {
 
       setUsuario({ ...dados, nome, email });
       setErros(novosErros);
+      const responseResumo = await fetch('http://localhost:8000/tarefas/dashboard', {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    });
+
+    const dadosResumo = await responseResumo.json();
+
+    if (responseResumo.ok) {
+      setResumo(dadosResumo);
+    } else {
+      setMensagem('Não foi possível carregar o resumo das tarefas.');
+    }
 
       if (Object.keys(novosErros).length > 0) {
         setMensagem('Algumas informações do perfil estão ausentes ou inválidas.');
@@ -163,90 +180,134 @@ export default function Perfil() {
         )}
 
         {!loading && usuario && (
-          <div className={styles.card}>
-            {/* 3. Conteúdo principal quando o usuário está autenticado */}
-            {mensagem && (
-              <div className={`error-message ${styles.errorMessage}`} role="alert">
-                {/* Mensagem de erro global caso ocorra algum problema com o usuário logado */}
-                {mensagem}
-              </div>
-            )}
+          <div className={styles.geral}>
+            <div className={styles.card}>
+              {/* 3. Conteúdo principal quando o usuário está autenticado */}
+              {mensagem && (
+                <div className={`error-message ${styles.errorMessage}`} role="alert">
+                  {/* Mensagem de erro global caso ocorra algum problema com o usuário logado */}
+                  {mensagem}
+                </div>
+              )}
+              <div className={styles.infosefotoPerfil}>
+                <div className={styles.infosPerfil}>
+                  <div className={styles.infosNecessariasPerfil}>
+                    <h1>Meu Perfil</h1>
 
-            <div className={styles.infosPerfil}>
-              <div className={styles.infosNecessariasPerfil}>
-                <h1>Meu Perfil</h1>
+                    <div className={styles.form}>
+                      <div className={styles.campo}>
+                        <label htmlFor="perfil-email">E-mail</label>
+                        <input
+                          id="perfil-email"
+                          className={`${styles.input} ${erros.email ? styles.inputErro : ''}`}
+                          type="email"
+                          value={usuario.email || ''}
+                          readOnly
+                          aria-invalid={Boolean(erros.email)}
+                          aria-describedby={erros.email ? 'erro-email' : undefined}
+                        />
+                        {erros.email && (
+                          <span
+                            id="erro-email"
+                            className={styles.fieldError}
+                            role="alert"
+                          >
+                            {erros.email}
+                          </span>
+                        )}
+                      </div>
 
-                <div className={styles.form}>
-                  <div className={styles.campo}>
-                    <label htmlFor="perfil-email">E-mail</label>
-                    <input
-                      id="perfil-email"
-                      className={`${styles.input} ${erros.email ? styles.inputErro : ''}`}
-                      type="email"
-                      value={usuario.email || ''}
-                      readOnly
-                      aria-invalid={Boolean(erros.email)}
-                      aria-describedby={erros.email ? 'erro-email' : undefined}
-                    />
-                    {erros.email && (
-                      <span
-                        id="erro-email"
-                        className={styles.fieldError}
-                        role="alert"
+                      <div className={styles.campo}>
+                        <label htmlFor="perfil-nome">Nome</label>
+                        <input
+                          id="perfil-nome"
+                          className={`${styles.input} ${erros.nome ? styles.inputErro : ''}`}
+                          type="text"
+                          value={usuario.nome || ''}
+                          readOnly
+                          aria-invalid={Boolean(erros.nome)}
+                          aria-describedby={erros.nome ? 'erro-nome' : undefined}
+                        />
+                        {erros.nome && (
+                          <span
+                            id="erro-nome"
+                            className={styles.fieldError}
+                            role="alert"
+                          >
+                            {erros.nome}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className={styles.botoes}>
+                      <button
+                        className={styles.button}
+                        type="button"
+                        onClick={logout}
                       >
-                        {erros.email}
-                      </span>
-                    )}
+                        Sair
+                      </button>
+
+                      <button
+                        className={styles.button}
+                        type="button"
+                        onClick={() => router.push('/perfil/editar')}
+                      >
+                        Editar Perfil
+                      </button>
+                    </div>
                   </div>
 
-                  <div className={styles.campo}>
-                    <label htmlFor="perfil-nome">Nome</label>
-                    <input
-                      id="perfil-nome"
-                      className={`${styles.input} ${erros.nome ? styles.inputErro : ''}`}
-                      type="text"
-                      value={usuario.nome || ''}
-                      readOnly
-                      aria-invalid={Boolean(erros.nome)}
-                      aria-describedby={erros.nome ? 'erro-nome' : undefined}
-                    />
-                    {erros.nome && (
-                      <span
-                        id="erro-nome"
-                        className={styles.fieldError}
-                        role="alert"
-                      >
-                        {erros.nome}
-                      </span>
-                    )}
+                  <div className={styles.fotoPerfil}>
+                    {/* isso de foto tem que ser adcionado ainda */}
+                    <img src="/foto.png" alt="Foto de perfil" />
                   </div>
                 </div>
-
-                <div className={styles.botoes}>
-                  <button
-                    className={styles.button}
-                    type="button"
-                    onClick={logout}
-                  >
-                    Sair
-                  </button>
-
-                  <button
-                    className={styles.button}
-                    type="button"
-                    onClick={() => router.push('/perfil/editar')}
-                  >
-                    Editar Perfil
-                  </button>
+              </div>
+            </div>
+            <div className={styles.resumo}>           
+            <div className={styles.topicosresumo}>
+              <div className={`${styles.topicoresumo} ${styles.tarefascriadas}`}>
+                <div className={styles.imagemresumo}>
+                  <img src="/imagens/tarefascriadas.png" alt="Tarefas criadas" />
+                </div>
+                <div className={styles.textosresumo}>
+                  <h3>{resumo?.total ?? 0}</h3>
+                  <p>Tarefas criadas</p>
                 </div>
               </div>
-
-              <div className={styles.fotoPerfil}>
-                {/* isso de foto tem que ser adcionado ainda */}
-                <img src="/foto.png" alt="Foto de perfil" />
+              <div className={`${styles.topicoresumo} ${styles.tarefasconcluidas}`}>
+                <div className={styles.imagemresumo}>
+                  <img src="/imagens/tarefasconcluidas.png" alt="Ícone de tarefas concluidas" />
+                </div>
+                <div className={styles.textosresumo}>
+                  <h3>{resumo?.concluidas ?? 0}</h3>
+                  <p>Tarefas concluidas</p>
+                </div>
+              </div>
+              <div className={`${styles.topicoresumo} ${styles.taxadeconclusao}`}>
+                <div className={styles.imagemresumo}>
+                  <img src="/imagens/taxaconcluidas.png" alt="Ícone de taxa de conclusão" />
+                </div>
+                <div className={styles.textosresumo}>
+                  <h3>{resumo?.taxa_conclusao ?? 0}%</h3>
+                  <p>Taxa de conclusão</p>
+                </div>
+              </div>
+              <div className={`${styles.topicoresumo} ${styles.tarefaspendentes}`}>
+                <div className={styles.imagemresumo}>
+                  <img src="/imagens/tarefaspendentes.png" alt="Ícone de tarefas pendentes" />
+                </div>
+                <div className={styles.textosresumo}>
+                  <h3>{resumo?.pendentes ?? 0}</h3>
+                  <p>Tarefas pendentes</p>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+        
         )}
       </main>
 
