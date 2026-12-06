@@ -47,40 +47,46 @@ export default function Dashboard() {
       <Header />
       <main className={styles.page}>
         <div className={styles.resumo}>
-          <div className={`${styles.topicoresumo} ${styles.tarefascriadas}`}>
-            <div className={styles.imagemresumo}>
-              {/* Imagem */}
-            </div>
-            <div className={styles.textosresumo}>
-              <h3>{dados?.total ?? 0}</h3>
-              <p>Tarefas criadas</p>
-            </div>
+          <div className={styles.tituloresumo}>
+            <h3>Resumo Geral</h3>
           </div>
-          <div className={`${styles.topicoresumo} ${styles.tarefasconcluidas}`}>
-            <div className={styles.imagemresumo}>
-              {/* Imagem */}
+          
+          <div className={styles.topicosresumo}>
+            <div className={`${styles.topicoresumo} ${styles.tarefascriadas}`}>
+              <div className={styles.imagemresumo}>
+                {/* Imagem */}
+              </div>
+              <div className={styles.textosresumo}>
+                <h3>{dados?.total ?? 0}</h3>
+                <p>Tarefas criadas</p>
+              </div>
             </div>
-            <div className={styles.textosresumo}>
-              <h3>{dados?.concluidas ?? 0}</h3>
-              <p>Tarefas concluidos</p>
+            <div className={`${styles.topicoresumo} ${styles.tarefasconcluidas}`}>
+              <div className={styles.imagemresumo}>
+                {/* Imagem */}
+              </div>
+              <div className={styles.textosresumo}>
+                <h3>{dados?.concluidas ?? 0}</h3>
+                <p>Tarefas concluidas</p>
+              </div>
             </div>
-          </div>
-          <div className={`${styles.topicoresumo} ${styles.taxadeconclusao}`}>
-            <div className={styles.imagemresumo}>
-              {/* Imagem */}
+            <div className={`${styles.topicoresumo} ${styles.taxadeconclusao}`}>
+              <div className={styles.imagemresumo}>
+                {/* Imagem */}
+              </div>
+              <div className={styles.textosresumo}>
+                <h3>{dados?.taxa_conclusao ?? 0}%</h3>
+                <p>Taxa de conclusão</p>
+              </div>
             </div>
-            <div className={styles.textosresumo}>
-              <h3>{dados?.taxa_conclusao ?? 0}%</h3>
-              <p>Taxa de conclusão</p>
-            </div>
-          </div>
-          <div className={`${styles.topicoresumo} ${styles.tarefaspendentes}`}>
-            <div className={styles.imagemresumo}>
-              {/* Imagem */}
-            </div>
-            <div className={styles.textosresumo}>
-              <h3>{dados?.pendentes ?? 0}</h3>
-              <p>Tarefas pendentes</p>
+            <div className={`${styles.topicoresumo} ${styles.tarefaspendentes}`}>
+              <div className={styles.imagemresumo}>
+                {/* Imagem */}
+              </div>
+              <div className={styles.textosresumo}>
+                <h3>{dados?.pendentes ?? 0}</h3>
+                <p>Tarefas pendentes</p>
+              </div>
             </div>
           </div>
         </div>

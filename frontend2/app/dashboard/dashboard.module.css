@@ -1,0 +1,38 @@
+.resumo {
+    width: 80%;
+    margin: 0 auto;
+
+    display: grid;
+    gap: 20px;
+    align-items: center;
+    justify-items: center;
+    border-radius: 12px;
+    border: 2px solid #bb98b8;
+    background-color: #efefef;
+    padding: 20px;
+}
+
+.topicoresumo{
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+}
+
+.topicosresumo{
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+}
+
+.tarefascriadas{
+    background-color: #e2d9e1;
+}
+.tarefasconcluidas{
+    background-color: #d4e1d5;
+}
+.taxadeconclusao{
+    background-color: #d5dfe9;
+}
+.tarefaspendentes{
+    background-color: #f3d7c6;
+}
