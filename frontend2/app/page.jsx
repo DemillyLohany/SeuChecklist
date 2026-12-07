@@ -4,20 +4,20 @@ import Footer from './components/footer';
 import Header from './components/header';
 import styles from './home.module.css';
 
-const features = [
+const recursos = [
   {
-    href: '/tarefas/listar',
-    image: '/feature-organize.png',
-    alt: 'Ilustração de organização',
-    className: styles.sage,
-    title: <>Organização</>,
+    href: '/tarefas',
+    imagem: '/feature-organize.png',
+    descricao: 'Ilustração de organização',
+    classe: styles.sage,
+    titulo: <>Organização</>,
   },
   {
-    href: '/tarefas/listar',
-    image: '/feature-pomodoro.png',
-    alt: 'Ilustração do método Pomodoro',
-    className: styles.peach,
-    title: (
+    href: '/tarefas',
+    imagem: '/feature-pomodoro.png',
+    descricao: 'Ilustração do método Pomodoro',
+    classe: styles.peach,
+    titulo: (
       <>
         Método
         <br />
@@ -26,11 +26,11 @@ const features = [
     ),
   },
   {
-    href: '/tarefas/listar',
-    image: '/feature-prioritize.png',
-    alt: 'Ilustração de priorização',
-    className: styles.lilac,
-    title: (
+    href: '/tarefas',
+    imagem: '/feature-prioritize.png',
+    descricao: 'Ilustração de priorização',
+    classe: styles.lilac,
+    titulo: (
       <>
         Priorização
         <br />
@@ -39,11 +39,11 @@ const features = [
     ),
   },
   {
-    href: '/tarefas/listar',
-    image: '/feature-reports.png',
-    alt: 'Ilustração de relatório',
-    className: styles.blue,
-    title: (
+    href: '/dashboard',
+    imagem: '/feature-reports.png',
+    descricao: 'Ilustração de relatório',
+    classe: styles.blue,
+    titulo: (
       <>
         Relatório de
         <br />
@@ -74,18 +74,18 @@ export default function Home() {
           className={styles.featureGrid}
           aria-label="Recursos do SeuChecklist"
         >
-          {features.map((feature) => (
+          {recursos.map((recurso) => (
             <Link
-              key={feature.image}
-              className={`${styles.featureCard} ${feature.className}`}
-              href={feature.href}
+              key={recurso.imagem}
+              className={`${styles.featureCard} ${recurso.classe}`}
+              href={recurso.href}
             >
               <img
-                src={feature.image}
-                alt={feature.alt}
+                src={recurso.imagem}
+                alt={recurso.descricao}
               />
 
-              <strong>{feature.title}</strong>
+              <strong>{recurso.titulo}</strong>
             </Link>
           ))}
         </section>

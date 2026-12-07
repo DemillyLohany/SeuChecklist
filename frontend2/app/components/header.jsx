@@ -1,11 +1,14 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import styles from './header.module.css';
 
-//itens do menu do site
+const enderecoApi =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 const linksDoMenu = [
   {
     href: '/',
@@ -53,6 +56,104 @@ const linksDoMenu = [
 export default function Header() {
   const caminhoAtual = usePathname();
 
+  const [situacaoSessao, setSituacaoSessao] =
+    useState('verificando');
+
+  useEffect(() => {
+    let ativo = true;
+    let controlador;
+
+    async function verificarSessao() {
+      if (controlador) {
+        controlador.abort();
+      }
+
+      const token = localStorage.getItem('access_token');
+
+      if (!token) {
+        if (ativo) {
+          setSituacaoSessao('deslogado');
+        }
+
+        return;
+      }
+
+      controlador = new AbortController();
+
+      try {
+        const resposta = await fetch(
+          `${enderecoApi}/usuarios/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/json',
+            },
+            signal: controlador.signal,
+          }
+        );
+
+        if (!ativo) {
+          return;
+        }
+
+        if (localStorage.getItem('access_token') !== token) {
+          verificarSessao();
+          return;
+        }
+
+        if (resposta.ok) {
+          setSituacaoSessao('logado');
+          return;
+        }
+
+        if (resposta.status === 401) {
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('refresh_token');
+          setSituacaoSessao('deslogado');
+          return;
+        }
+
+        setSituacaoSessao('indisponivel');
+      } catch (erro) {
+        if (!ativo || erro.name === 'AbortError') {
+          return;
+        }
+
+        //não considera uma falha de conexão como logout.
+        setSituacaoSessao('indisponivel');
+      }
+    }
+
+    function aoAlterarArmazenamento(evento) {
+      if (
+        evento.key === 'access_token' ||
+        evento.key === null
+      ) {
+        verificarSessao();
+      }
+    }
+
+    verificarSessao();
+
+    window.addEventListener(
+      'storage',
+      aoAlterarArmazenamento
+    );
+
+    return () => {
+      ativo = false;
+
+      if (controlador) {
+        controlador.abort();
+      }
+
+      window.removeEventListener(
+        'storage',
+        aoAlterarArmazenamento
+      );
+    };
+  }, [caminhoAtual]);
+
   return (
     <header className={styles.cabecalho}>
       <Link
@@ -74,7 +175,8 @@ export default function Header() {
           const ativo =
             item.href === '/'
               ? caminhoAtual === '/'
-              : caminhoAtual.startsWith(item.href);
+              : caminhoAtual === item.href ||
+                caminhoAtual.startsWith(`${item.href}/`);
 
           return (
             <Link
@@ -95,12 +197,14 @@ export default function Header() {
         })}
       </nav>
 
-      <Link
-        className={styles.botaoEntrar}
-        href="/login"
-      >
-        Entrar
-      </Link>
+      {situacaoSessao === 'deslogado' && (
+        <Link
+          className={styles.botaoEntrar}
+          href="/login"
+        >
+          Entrar
+        </Link>
+      )}
     </header>
   );
 }

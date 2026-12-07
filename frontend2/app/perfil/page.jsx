@@ -1,133 +1,198 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import Header from '../components/header';
+import Footer from '../components/footer';
 import styles from './perfil.module.css';
 
-import { useRouter } from 'next/navigation';
-import Footer from '../components/footer';
-import Header from '../components/header';
+const enderecoApi =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
-function mensagemDaApi(dados, padrao) {
+const tamanhoMaximoFoto = 1024 * 1024;
+
+function mensagemDaApi(dados, mensagemPadrao) {
   if (typeof dados?.detail === 'string') {
     return dados.detail;
   }
 
   if (Array.isArray(dados?.detail)) {
-    return dados.detail
-      .map((item) => item.msg || item.message)
-      .filter(Boolean)
-      .join(' ');
+    return (
+      dados.detail
+        .map((item) => item.msg || item.message)
+        .filter(Boolean)
+        .join(' ') || mensagemPadrao
+    );
   }
 
-  return padrao;
+  return mensagemPadrao;
+}
+
+function limparSessao() {
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+}
+
+function lerArquivo(arquivo) {
+  return new Promise((resolver, rejeitar) => {
+    const leitor = new FileReader();
+
+    leitor.onload = () => resolver(leitor.result);
+    leitor.onerror = () =>
+      rejeitar(new Error('Não foi possível ler a foto.'));
+
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+function CartaoResumo({ classe, imagem, valor, titulo }) {
+  return (
+    <div className={`${styles.topicoResumo} ${classe}`}>
+      <img src={imagem} alt="" />
+
+      <div>
+        <strong>{valor}</strong>
+        <p>{titulo}</p>
+      </div>
+    </div>
+  );
 }
 
 export default function Perfil() {
-  const [usuario, setUsuario] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [mensagem, setMensagem] = useState('');
-  const [erros, setErros] = useState({});
-  const [precisaLogin, setPrecisaLogin] = useState(false);
   const router = useRouter();
+
+  const [usuario, setUsuario] = useState(null);
   const [resumo, setResumo] = useState(null);
 
+  const [nome, setNome] = useState('');
+  const [email, setEmail] = useState('');
+  const [foto, setFoto] = useState(null);
+
+  const [carregando, setCarregando] = useState(true);
+  const [salvando, setSalvando] = useState(false);
+  const [editando, setEditando] = useState(false);
+
+  const [mensagem, setMensagem] = useState('');
+  const [tipoMensagem, setTipoMensagem] = useState('');
+  const [erroResumo, setErroResumo] = useState('');
+
   const carregarPerfil = useCallback(async () => {
-    setLoading(true);
+    setCarregando(true);
     setMensagem('');
-    setErros({});
-    setPrecisaLogin(false);
+    setTipoMensagem('');
+    setErroResumo('');
+    setResumo(null);
 
     const token = localStorage.getItem('access_token');
 
-    // Se nem tiver token, expulsa pro login direto
     if (!token) {
-      setMensagem('Sua sessão terminou. Faça login novamente.');
-      setPrecisaLogin(true);
-      setLoading(false);
-      router.push('/login');
+      router.replace('/login');
       return;
     }
 
     try {
-      const response = await fetch('http://localhost:8000/usuarios/me', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/json',
-        },
-      });
+      const respostaPerfil = await fetch(
+        `${enderecoApi}/usuarios/me`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/json',
+          },
+        }
+      );
 
-      let dados = {};
+      const dadosPerfil = await respostaPerfil
+        .json()
+        .catch(() => null);
+
+      if (respostaPerfil.status === 401) {
+        limparSessao();
+        router.replace('/login');
+        return;
+      }
+
+      if (!respostaPerfil.ok) {
+        throw new Error(
+          mensagemDaApi(
+            dadosPerfil,
+            'Não foi possível carregar o perfil.'
+          )
+        );
+      }
+
+      if (
+        !dadosPerfil ||
+        typeof dadosPerfil.nome !== 'string' ||
+        typeof dadosPerfil.email !== 'string'
+      ) {
+        throw new Error(
+          'O servidor retornou informações de perfil inválidas.'
+        );
+      }
+
+      setUsuario(dadosPerfil);
+      setNome(dadosPerfil.nome);
+      setEmail(dadosPerfil.email);
+      setFoto(dadosPerfil.foto || null);
 
       try {
-        dados = await response.json();
-      } catch {
-        dados = {};
-      }
+        const respostaResumo = await fetch(
+          `${enderecoApi}/tarefas/dashboard`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/json',
+            },
+          }
+        );
 
-      if (!response.ok) {
-        // Se a resposta for 401 (Não Autorizado/Expirado), limpa a sessão antiga
-        if (response.status === 401) {
-          localStorage.removeItem('access_token');
-          localStorage.removeItem('refresh_token');
-          setMensagem('Sessão expirada. Por favor, faça login novamente.');
-          setPrecisaLogin(true);
-        } else {
-          setMensagem(
-            mensagemDaApi(
-              dados,
-              'Não foi possível carregar as informações do perfil.'
-            )
-          );
+        const dadosResumo = await respostaResumo
+          .json()
+          .catch(() => null);
+
+        if (respostaResumo.status === 401) {
+          limparSessao();
+          setUsuario(null);
+          router.replace('/login');
+          return;
         }
 
-        return;
+        if (!respostaResumo.ok || !dadosResumo) {
+          throw new Error();
+        }
+
+        const camposNumericos = [
+          'total',
+          'concluidas',
+          'pendentes',
+          'em_andamento',
+          'taxa_conclusao',
+        ];
+
+        const resumoValido = camposNumericos.every(
+          (campo) => typeof dadosResumo[campo] === 'number'
+        );
+
+        if (!resumoValido) {
+          throw new Error();
+        }
+
+        setResumo(dadosResumo);
+      } catch {
+        setResumo(null);
+        setErroResumo(
+          'Não foi possível carregar o resumo das tarefas.'
+        );
       }
-
-      if (!dados || typeof dados !== 'object') {
-        setMensagem('O servidor retornou dados de perfil inválidos.');
-        return;
-      }
-
-      // setResumo(dados);
-
-      const nome = typeof dados.nome === 'string' ? dados.nome.trim() : '';
-      const email = typeof dados.email === 'string' ? dados.email.trim() : '';
-      const novosErros = {};
-
-      if (!nome) {
-        novosErros.nome = 'O servidor não retornou o nome do usuário.';
-      }
-
-      if (!email) {
-        novosErros.email = 'O servidor não retornou o e-mail do usuário.';
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        novosErros.email = 'O servidor retornou um e-mail inválido.';
-      }
-
-      setUsuario({ ...dados, nome, email });
-      setErros(novosErros);
-      const responseResumo = await fetch('http://localhost:8000/tarefas/dashboard', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
-      },
-    });
-
-    const dadosResumo = await responseResumo.json();
-
-    if (responseResumo.ok) {
-      setResumo(dadosResumo);
-    } else {
-      setMensagem('Não foi possível carregar o resumo das tarefas.');
-    }
-
-      if (Object.keys(novosErros).length > 0) {
-        setMensagem('Algumas informações do perfil estão ausentes ou inválidas.');
-      }
-    } catch {
-      setMensagem('Não foi possível conectar ao servidor. Verifique sua conexão.');
+    } catch (erro) {
+      setUsuario(null);
+      setTipoMensagem('erro');
+      setMensagem(
+        erro.message || 'Não foi possível conectar ao servidor.'
+      );
     } finally {
-      setLoading(false);
+      setCarregando(false);
     }
   }, [router]);
 
@@ -135,179 +200,421 @@ export default function Perfil() {
     carregarPerfil();
   }, [carregarPerfil]);
 
-  function logout() {
-    // Limpa todos os tokens salvos no navegador ao sair
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    router.push('/login');
+  function iniciarEdicao() {
+    if (!usuario) {
+      return;
+    }
+
+    setNome(usuario.nome);
+    setEmail(usuario.email);
+    setFoto(usuario.foto || null);
+    setMensagem('');
+    setTipoMensagem('');
+    setEditando(true);
   }
 
+  function cancelarEdicao() {
+    if (!usuario) {
+      return;
+    }
+
+    setNome(usuario.nome);
+    setEmail(usuario.email);
+    setFoto(usuario.foto || null);
+    setMensagem('');
+    setTipoMensagem('');
+    setEditando(false);
+  }
+
+  async function selecionarFoto(evento) {
+    const arquivo = evento.target.files?.[0];
+
+    evento.target.value = '';
+
+    if (!arquivo) {
+      return;
+    }
+
+    if (!['image/jpeg', 'image/png'].includes(arquivo.type)) {
+      setTipoMensagem('erro');
+      setMensagem('Escolha uma foto JPEG ou PNG.');
+      return;
+    }
+
+    if (arquivo.size > tamanhoMaximoFoto) {
+      setTipoMensagem('erro');
+      setMensagem('A foto deve ter no máximo 1 MiB.');
+      return;
+    }
+
+    try {
+      const resultado = await lerArquivo(arquivo);
+
+      if (typeof resultado !== 'string') {
+        throw new Error('Não foi possível ler a foto.');
+      }
+
+      setFoto(resultado);
+      setMensagem('');
+      setTipoMensagem('');
+    } catch (erro) {
+      setTipoMensagem('erro');
+      setMensagem(erro.message || 'Não foi possível ler a foto.');
+    }
+  }
+
+  async function salvarPerfil(evento) {
+    evento.preventDefault();
+
+    //não salva enquanto a página está apenas em visualização.
+    if (!editando || salvando || !usuario) {
+      return;
+    }
+
+    const nomeAtualizado = nome.trim();
+    const emailAtualizado = email.trim();
+
+    if (nomeAtualizado.length < 3 || nomeAtualizado.length > 50) {
+      setTipoMensagem('erro');
+      setMensagem('O nome deve ter entre 3 e 50 caracteres.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAtualizado)) {
+      setTipoMensagem('erro');
+      setMensagem('Informe um e-mail válido.');
+      return;
+    }
+
+    const nadaMudou =
+      nomeAtualizado === usuario.nome &&
+      emailAtualizado === usuario.email &&
+      foto === (usuario.foto || null);
+
+    if (nadaMudou) {
+      setEditando(false);
+      setTipoMensagem('');
+      setMensagem('Nenhuma alteração foi feita.');
+      return;
+    }
+
+    const token = localStorage.getItem('access_token');
+
+    if (!token) {
+      router.replace('/login');
+      return;
+    }
+
+    setSalvando(true);
+    setMensagem('');
+    setTipoMensagem('');
+
+    try {
+      const resposta = await fetch(`${enderecoApi}/usuarios/`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          nome: nomeAtualizado,
+          email: emailAtualizado,
+          foto,
+        }),
+      });
+
+      const dados = await resposta.json().catch(() => null);
+
+      if (resposta.status === 401) {
+        limparSessao();
+        router.replace('/login');
+        return;
+      }
+
+      if (!resposta.ok) {
+        throw new Error(
+          mensagemDaApi(
+            dados,
+            'Não foi possível atualizar o perfil.'
+          )
+        );
+      }
+
+      if (
+        !dados ||
+        typeof dados.nome !== 'string' ||
+        typeof dados.email !== 'string'
+      ) {
+        throw new Error(
+          'O servidor retornou uma resposta de perfil inválida.'
+        );
+      }
+
+      if (dados.email !== usuario.email) {
+        limparSessao();
+        router.replace('/login');
+        return;
+      }
+
+      setUsuario(dados);
+      setNome(dados.nome);
+      setEmail(dados.email);
+      setFoto(dados.foto || null);
+      setEditando(false);
+      setTipoMensagem('sucesso');
+      setMensagem('Perfil atualizado com sucesso.');
+    } catch (erro) {
+      setTipoMensagem('erro');
+      setMensagem(
+        erro.message || 'Não foi possível conectar ao servidor.'
+      );
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  function sair() {
+    limparSessao();
+    router.replace('/login');
+    router.refresh();
+  }
+
+  const naoConcluidas =
+    resumo == null
+      ? '—'
+      : resumo.pendentes + resumo.em_andamento;
+
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.pagina}>
       <Header />
 
-      <main className={styles.page} aria-busy={loading}>
-        {loading && (
-          <div className={styles.card}>
-            {/* 1. Tela de Carregando */}
-            <p className={styles.loadingText} role="status">
+      <main className={styles.conteudo} aria-busy={carregando}>
+        {carregando ? (
+          <section className={styles.aviso}>
+            <p role="status">
               Carregando informações do perfil...
             </p>
-          </div>
-        )}
-
-        {!loading && !usuario && (
-          <div className={styles.card}>
-            {/* 2. Se terminou de carregar mas deu erro (não veio usuário) */}
-            <div className={`error-message ${styles.errorMessage}`} role="alert">
+          </section>
+        ) : !usuario ? (
+          <section className={styles.aviso}>
+            <p className={styles.mensagemErro} role="alert">
               {mensagem || 'Não foi possível carregar o perfil.'}
-            </div>
+            </p>
 
             <button
-              className={styles.button}
+              className={styles.botaoPrincipal}
               type="button"
-              onClick={() => {
-                if (precisaLogin) {
-                  router.push('/login');
-                } else {
-                  carregarPerfil();
-                }
-              }}
+              onClick={carregarPerfil}
             >
-              {precisaLogin ? 'Ir para o Login' : 'Tentar novamente'}
+              Tentar novamente
             </button>
-          </div>
-        )}
+          </section>
+        ) : (
+          <div className={styles.areaPerfil}>
+            <section
+              className={styles.cartaoPerfil}
+              aria-labelledby="titulo-perfil"
+            >
+              <div className={styles.fundoPerfil}>
+                <div className={styles.informacoes}>
+                  <h1 id="titulo-perfil">Meu perfil</h1>
 
-        {!loading && usuario && (
-          <div className={styles.geral}>
-            <div className={styles.card}>
-              {/* 3. Conteúdo principal quando o usuário está autenticado */}
-              {mensagem && (
-                <div className={`error-message ${styles.errorMessage}`} role="alert">
-                  {/* Mensagem de erro global caso ocorra algum problema com o usuário logado */}
-                  {mensagem}
-                </div>
-              )}
-              <div className={styles.infosefotoPerfil}>
-                <div className={styles.infosPerfil}>
-                  <div className={styles.infosNecessariasPerfil}>
-                    <h1>Meu Perfil</h1>
+                  {mensagem && (
+                    <p
+                      className={
+                        tipoMensagem === 'erro'
+                          ? styles.mensagemErro
+                          : styles.mensagemSucesso
+                      }
+                      role={
+                        tipoMensagem === 'erro'
+                          ? 'alert'
+                          : 'status'
+                      }
+                    >
+                      {mensagem}
+                    </p>
+                  )}
 
-                    <div className={styles.form}>
-                      <div className={styles.campo}>
-                        <label htmlFor="perfil-email">E-mail</label>
-                        <input
-                          id="perfil-email"
-                          className={`${styles.input} ${erros.email ? styles.inputErro : ''}`}
-                          type="email"
-                          value={usuario.email || ''}
-                          readOnly
-                          aria-invalid={Boolean(erros.email)}
-                          aria-describedby={erros.email ? 'erro-email' : undefined}
-                        />
-                        {erros.email && (
-                          <span
-                            id="erro-email"
-                            className={styles.fieldError}
-                            role="alert"
-                          >
-                            {erros.email}
-                          </span>
-                        )}
-                      </div>
+                  <form
+                    className={styles.formulario}
+                    onSubmit={salvarPerfil}
+                  >
+                    <div className={styles.campo}>
+                      <label htmlFor="perfil-nome">Nome</label>
 
-                      <div className={styles.campo}>
-                        <label htmlFor="perfil-nome">Nome</label>
-                        <input
-                          id="perfil-nome"
-                          className={`${styles.input} ${erros.nome ? styles.inputErro : ''}`}
-                          type="text"
-                          value={usuario.nome || ''}
-                          readOnly
-                          aria-invalid={Boolean(erros.nome)}
-                          aria-describedby={erros.nome ? 'erro-nome' : undefined}
-                        />
-                        {erros.nome && (
-                          <span
-                            id="erro-nome"
-                            className={styles.fieldError}
-                            role="alert"
-                          >
-                            {erros.nome}
-                          </span>
-                        )}
-                      </div>
+                      <input
+                        id="perfil-nome"
+                        type="text"
+                        value={nome}
+                        onChange={(evento) =>
+                          setNome(evento.target.value)
+                        }
+                        readOnly={!editando}
+                        minLength={3}
+                        maxLength={50}
+                        autoComplete="name"
+                        required
+                      />
                     </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor="perfil-email">E-mail</label>
+
+                      <input
+                        id="perfil-email"
+                        type="email"
+                        value={email}
+                        onChange={(evento) =>
+                          setEmail(evento.target.value)
+                        }
+                        readOnly={!editando}
+                        autoComplete="email"
+                        required
+                      />
+                    </div>
+
+                    {editando && (
+                      <>
+                        <div className={styles.campo}>
+                          <label htmlFor="perfil-foto">
+                            Escolher foto
+                          </label>
+
+                          <input
+                            id="perfil-foto"
+                            type="file"
+                            accept="image/jpeg,image/png"
+                            onChange={selecionarFoto}
+                            disabled={salvando}
+                          />
+
+                          <span className={styles.orientacao}>
+                            JPEG ou PNG, com até 1 MiB.
+                          </span>
+
+                          {foto && (
+                            <button
+                              type="button"
+                              onClick={() => setFoto(null)}
+                              disabled={salvando}
+                            >
+                              Remover foto
+                            </button>
+                          )}
+                        </div>
+
+                        <p className={styles.orientacao}>
+                          Se alterar o e-mail, será necessário
+                          entrar novamente com o novo endereço.
+                        </p>
+                      </>
+                    )}
 
                     <div className={styles.botoes}>
-                      <button
-                        className={styles.button}
-                        type="button"
-                        onClick={logout}
-                      >
-                        Sair
-                      </button>
+                      {editando ? (
+                        <>
+                          <button
+                            className={styles.botaoSecundario}
+                            type="button"
+                            onClick={cancelarEdicao}
+                            disabled={salvando}
+                          >
+                            Cancelar
+                          </button>
 
-                      <button
-                        className={styles.button}
-                        type="button"
-                        onClick={() => router.push('/perfil/editar')}
-                      >
-                        Editar Perfil
-                      </button>
+                          <button
+                            className={styles.botaoPrincipal}
+                            type="submit"
+                            disabled={salvando}
+                          >
+                            {salvando
+                              ? 'Salvando...'
+                              : 'Salvar alterações'}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            className={styles.botaoSecundario}
+                            type="button"
+                            onClick={sair}
+                          >
+                            Sair
+                          </button>
+
+                          <button
+                            className={styles.botaoPrincipal}
+                            type="button"
+                            onClick={iniciarEdicao}
+                          >
+                            Editar perfil
+                          </button>
+                        </>
+                      )}
                     </div>
-                  </div>
+                  </form>
+                </div>
 
-                  <div className={styles.fotoPerfil}>
-                    {/* isso de foto tem que ser adcionado ainda */}
-                    <img src="/foto.png" alt="Foto de perfil" />
-                  </div>
+                <div className={styles.avatar}>
+                  <img
+                    src={foto || '/imagens/avatar-usuario.png'}
+                    alt={
+                      foto
+                        ? 'Foto escolhida para o perfil'
+                        : 'Avatar padrão do perfil'
+                    }
+                  />
                 </div>
               </div>
-            </div>
-            <div className={styles.resumo}>           
-            <div className={styles.topicosresumo}>
-              <div className={`${styles.topicoresumo} ${styles.tarefascriadas}`}>
-                <div className={styles.imagemresumo}>
-                  <img src="/imagens/tarefascriadas.png" alt="Tarefas criadas" />
+            </section>
+
+            <section
+              className={styles.resumo}
+              aria-labelledby="titulo-resumo"
+            >
+              <h2 id="titulo-resumo">Resumo das tarefas</h2>
+
+              {erroResumo ? (
+                <p className={styles.mensagemErro} role="status">
+                  {erroResumo}
+                </p>
+              ) : resumo ? (
+                <div className={styles.listaResumo}>
+                  <CartaoResumo
+                    classe={styles.tarefasCriadas}
+                    imagem="/imagens/tarefascriadas.png"
+                    valor={resumo.total}
+                    titulo="Tarefas criadas"
+                  />
+
+                  <CartaoResumo
+                    classe={styles.tarefasConcluidas}
+                    imagem="/imagens/tarefasconcluidas.png"
+                    valor={resumo.concluidas}
+                    titulo="Tarefas concluídas"
+                  />
+
+                  <CartaoResumo
+                    classe={styles.tarefasPendentes}
+                    imagem="/imagens/tarefaspendentes.png"
+                    valor={naoConcluidas}
+                    titulo="Tarefas não concluídas"
+                  />
+
+                  <CartaoResumo
+                    classe={styles.taxaConclusao}
+                    imagem="/imagens/taxaconcluidas.png"
+                    valor={`${resumo.taxa_conclusao}%`}
+                    titulo="Taxa de conclusão"
+                  />
                 </div>
-                <div className={styles.textosresumo}>
-                  <h3>{resumo?.total ?? 0}</h3>
-                  <p>Tarefas criadas</p>
-                </div>
-              </div>
-              <div className={`${styles.topicoresumo} ${styles.tarefasconcluidas}`}>
-                <div className={styles.imagemresumo}>
-                  <img src="/imagens/tarefasconcluidas.png" alt="Ícone de tarefas concluidas" />
-                </div>
-                <div className={styles.textosresumo}>
-                  <h3>{resumo?.concluidas ?? 0}</h3>
-                  <p>Tarefas concluidas</p>
-                </div>
-              </div>
-              <div className={`${styles.topicoresumo} ${styles.taxadeconclusao}`}>
-                <div className={styles.imagemresumo}>
-                  <img src="/imagens/taxaconcluidas.png" alt="Ícone de taxa de conclusão" />
-                </div>
-                <div className={styles.textosresumo}>
-                  <h3>{resumo?.taxa_conclusao ?? 0}%</h3>
-                  <p>Taxa de conclusão</p>
-                </div>
-              </div>
-              <div className={`${styles.topicoresumo} ${styles.tarefaspendentes}`}>
-                <div className={styles.imagemresumo}>
-                  <img src="/imagens/tarefaspendentes.png" alt="Ícone de tarefas pendentes" />
-                </div>
-                <div className={styles.textosresumo}>
-                  <h3>{resumo?.pendentes ?? 0}</h3>
-                  <p>Tarefas pendentes</p>
-                </div>
-              </div>
-            </div>
+              ) : (
+                <p>Resumo indisponível.</p>
+              )}
+            </section>
           </div>
-        </div>
-        
         )}
       </main>
 

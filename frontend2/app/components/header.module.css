@@ -23,30 +23,45 @@
 .menu {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 3vw, 42px);
+  gap: clamp(10px, 2vw, 26px);
 }
 
 .linkMenu {
   display: flex;
   align-items: center;
   gap: 7px;
+  padding: 9px 12px;
+  border-radius: 10px;
   color: #fff;
   font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
   opacity: 0.95;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.linkMenu:hover,
-.linkMenu:focus-visible {
+.linkMenu:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
   opacity: 1;
-  color: #eaddea;
+  text-decoration: none;
+}
+
+.linkMenu:focus-visible {
+  outline: 2px solid #f3d9ee;
+  outline-offset: 3px;
+  opacity: 1;
   text-decoration: none;
 }
 
 .linkAtivo {
+  background: rgba(220, 181, 216, 0.25);
+  color: #fff;
   opacity: 1;
-  box-shadow: inset 0 -2px 0 #c49ac0;
+  text-decoration: none;
 }
 
 .iconeMenu {
@@ -82,6 +97,11 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
+.botaoEntrar:focus-visible {
+  outline: 2px solid #f3d9ee;
+  outline-offset: 3px;
+}
+
 @media (max-width: 860px) {
   .cabecalho {
     height: 72px;
@@ -94,7 +114,11 @@
   }
 
   .menu {
-    gap: 12px;
+    gap: 6px;
+  }
+
+  .linkMenu {
+    padding: 8px;
   }
 
   .linkMenu > span:last-child {
@@ -113,7 +137,7 @@
   }
 
   .menu {
-    gap: 9px;
+    gap: 3px;
   }
 
   .botaoEntrar {
