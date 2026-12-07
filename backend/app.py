@@ -8,11 +8,17 @@ from models.usuario_model import Usuarios
 from rotas.tarefas import router as tarefas_router
 from rotas.usuarios import router as usuarios_router
 
+from sqlmodel import SQLModel
+from database import engine
+from models import usuario_model, tarefa_model
+
 
 app = FastAPI(
     title="SeuChecklist API",
     version="1.0.0",
 )
+
+SQLModel.metadata.create_all(engine)
 
 app.add_middleware(
     CORSMiddleware,
