@@ -1,16 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-# Os modelos são importados para ficarem registrados no SQLModel
 from models.tarefa_model import Tarefas
 from models.usuario_model import Usuarios
 
 from rotas.tarefas import router as tarefas_router
 from rotas.usuarios import router as usuarios_router
-
-from sqlmodel import SQLModel
-from database import engine
-from models import usuario_model, tarefa_model
 
 
 app = FastAPI(
@@ -18,7 +12,6 @@ app = FastAPI(
     version="1.0.0",
 )
 
-SQLModel.metadata.create_all(engine)
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,10 +27,9 @@ app.add_middleware(
 )
 
 
-@app.get("/")
+@app.get("/", tags=["Início"])
 def inicio():
     return {"status": "API online"}
 
-
-app.include_router(usuarios_router)
-app.include_router(tarefas_router)
+app.include_router(usuarios_router, tags=["Usuários"])
+app.include_router(tarefas_router, tags=["Tarefas"])

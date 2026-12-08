@@ -351,10 +351,6 @@ export default function PaginaTarefas() {
 
     const parametros = new URLSearchParams();
 
-    if (filtroPrioridade !== 'todas') {
-      parametros.set('prioridade', filtroPrioridade);
-    }
-
     parametros.set('ordenar', ordenacao);
 
     try {
@@ -380,7 +376,7 @@ export default function PaginaTarefas() {
     } finally {
       setCarregando(false);
     }
-  }, [filtroPrioridade, ordenacao, router]);
+  }, [ordenacao, router]);
 
   useEffect(() => {
     carregarTarefas();
@@ -435,17 +431,32 @@ export default function PaginaTarefas() {
         !estaAtrasada(tarefa)
     );
 
+    const colocarPrioridadePrimeiro = (lista) => {
+      if (filtroPrioridade === 'todas') {
+        return lista;
+      }
+
+      return [
+        ...lista.filter(
+          (tarefa) => tarefa.prioridade === filtroPrioridade
+        ),
+        ...lista.filter(
+          (tarefa) => tarefa.prioridade !== filtroPrioridade
+        ),
+      ];
+    };
+
     return {
-      concluidas: listaConcluidas,
-      atrasadas: listaAtrasadas,
-      aFazer: listaAFazer,
+      concluidas: colocarPrioridadePrimeiro(listaConcluidas),
+      atrasadas: colocarPrioridadePrimeiro(listaAtrasadas),
+      aFazer: colocarPrioridadePrimeiro(listaAFazer),
       taxaDeConclusao: tarefas.length
         ? Math.round(
             (listaConcluidas.length / tarefas.length) * 100
           )
         : 0,
     };
-  }, [tarefas, dataDeHoje]);
+  }, [tarefas, dataDeHoje, filtroPrioridade]);
 
   function abrirFormulario() {
     setTarefaEmEdicao(null);

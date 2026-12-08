@@ -1,60 +1,107 @@
+import os
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
-from sqlmodel import Session
+
+import bcrypt
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
-from datetime import datetime, timedelta, timezone
 from jose import JWTError, jwt
-import bcrypt
-import os
+from sqlmodel import Session
 
-from models.usuario_model import Usuarios
 from database import get_session
+from models.usuario_model import Usuarios
 from repositories.usuario_repository import UsuarioRepository
+
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
-#chave secreta do projeto pra o token
-SECRET_KEY = os.getenv("SECRET_KEY", "fallback_seguro_so_para_dev")
+
+def obter_chave_secreta() -> str:
+    # Chave secreta do projeto para o token.
+    # Ela deve ser definida no .env ou nas variáveis de ambiente.
+    chave = os.getenv("SECRET_KEY")
+
+    if not chave or not chave.strip():
+        raise RuntimeError(
+            "A variável SECRET_KEY não foi configurada. "
+            "Defina uma chave no arquivo .env ou no ambiente."
+        )
+
+    return chave
+
+
+# Valida a chave ao iniciar e garante que ela seja uma string.
+SECRET_KEY: str = obter_chave_secreta()
+
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
+
 def gerar_hash_senha(password: str) -> str:
-    #transforma a string em bytes, gera o salt e o hash
-    pwd_bytes = password.encode('utf-8')
+    # Transforma a string em bytes, gera o salt e o hash.
+    pwd_bytes = password.encode("utf-8")
     salt = bcrypt.gensalt()
     hash_bytes = bcrypt.hashpw(pwd_bytes, salt)
-    return hash_bytes.decode('utf-8') # Salva no banco como string
+
+    return hash_bytes.decode("utf-8")  # Salva no banco como string.
 
 
-#o fastAPI buscará o token no cabeçalho 'Autorization: Bearer <token>'
-oauth2_sistema = OAuth2PasswordBearer(tokenUrl='/login')
+# O FastAPI buscará o token no cabeçalho Authorization: Bearer <token>.
+oauth2_sistema = OAuth2PasswordBearer(tokenUrl="/login")
+
 
 def obter_usuario_atual(
-    session: Annotated[Session, Depends(get_session)], # Tipo explícito aqui
-    token: Annotated[str, Depends(oauth2_sistema)]
-):
+    session: Annotated[Session, Depends(get_session)],
+    token: Annotated[str, Depends(oauth2_sistema)],
+) -> Usuarios:
     try:
-        dados_token = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        email: str | None = dados_token.get("sub")
+        dados_token = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+        )
 
-        if email is None:
-            raise HTTPException(401, "Token Inválido")
+        email = dados_token.get("sub")
 
-    except JWTError:
-        raise HTTPException(401, "Token inválido ou expirado")
+        if not isinstance(email, str) or not email:
+            raise HTTPException(
+                status_code=401,
+                detail="Token inválido",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
-    # O editor vai reconhecer o 'session' como um objeto Session do SQLModel perfeitamente
+    except JWTError as erro:
+        raise HTTPException(
+            status_code=401,
+            detail="Token inválido ou expirado",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from erro
+
+    # Busca o usuário correspondente ao e-mail presente no token.
     usuario = UsuarioRepository(session).buscar_por_email(email)
 
     if usuario is None:
-        raise HTTPException(401, "Usuário não encontrado ou foi deletado")
+        raise HTTPException(
+            status_code=401,
+            detail="Usuário não encontrado ou removido",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     return usuario
 
 
-#função pra criar o token de acesso que vai ser utilizado
-def criar_token_acesso(dados: dict):
+# Função para criar o token de acesso utilizado pelo usuário.
+def criar_token_acesso(dados: dict) -> str:
     para_codificar = dados.copy()
-    expiracao = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+
+    expiracao = datetime.now(timezone.utc) + timedelta(
+        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+
     para_codificar.update({"exp": expiracao})
-    return jwt.encode(para_codificar, SECRET_KEY, algorithm=ALGORITHM)
+
+    return jwt.encode(
+        para_codificar,
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )

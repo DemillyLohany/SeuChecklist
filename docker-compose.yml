@@ -1,10 +1,13 @@
 services:
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/dockerfile
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=sqlite:////data/app.db
+      DATABASE_URL: sqlite:////data/app.db
+      SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY no arquivo .env}
     volumes:
       - dados:/data
 
