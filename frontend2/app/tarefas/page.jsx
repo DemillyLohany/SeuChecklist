@@ -454,7 +454,7 @@ export default function PaginaTarefas() {
         ? Math.round(
             (listaConcluidas.length / tarefas.length) * 100
           )
-        : 0,
+        : 0 ,
     };
   }, [tarefas, dataDeHoje, filtroPrioridade]);
 
