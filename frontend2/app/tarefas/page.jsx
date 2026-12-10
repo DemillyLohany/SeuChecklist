@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Footer from '../components/footer';
 import Header from '../components/header';
 import Pomodoro from './pomodoro';
+import DetalhesTarefa from './detalhes-tarefa';
 import styles from './tarefas.module.css';
 
 const ENDERECO_API =
@@ -148,6 +149,7 @@ function LinhaTarefa({
   aoConcluir,
   aoEditar,
   aoExcluir,
+  aoVerDetalhes,
 }) {
   const concluida = tarefa.status === 'Concluída';
   const processando = ocupada === tarefa.id;
@@ -157,6 +159,10 @@ function LinhaTarefa({
       className={`${styles.itemTarefa} ${
         concluida ? styles.itemConcluido : ''
       }`}
+      onClick={(evento) => {
+        // O checkbox, o lápis e a lixeira conservam suas próprias ações.
+        if (!evento.target.closest('button')) aoVerDetalhes(tarefa);
+      }}
     >
       <button
         type="button"
@@ -179,18 +185,23 @@ function LinhaTarefa({
         ) : null}
       </button>
 
-      <div className={styles.corpoTarefa}>
-        <p className={styles.nomeTarefa}>
+      <button
+        type="button"
+        className={styles.corpoTarefa}
+        onClick={() => aoVerDetalhes(tarefa)}
+        aria-label={`Ver detalhes de ${tarefa.titulo}`}
+      >
+        <span className={styles.nomeTarefa}>
           {tarefa.titulo}
-        </p>
+        </span>
 
         {tarefa.descricao ? (
-          <p className={styles.descricaoTarefa}>
+          <span className={styles.descricaoTarefa}>
             {tarefa.descricao}
-          </p>
+          </span>
         ) : null}
 
-        <div className={styles.datasTarefa}>
+        <span className={styles.datasTarefa}>
           <span>
             {tarefa.data_entrega
               ? `Prazo: ${formatarData(tarefa.data_entrega)}`
@@ -202,8 +213,8 @@ function LinhaTarefa({
               Conclusão: {formatarData(tarefa.data_entrega_real)}
             </span>
           ) : null}
-        </div>
-      </div>
+        </span>
+      </button>
 
       <div className={styles.ladoDireito}>
         <span
@@ -252,7 +263,18 @@ function PainelTarefas({
   aoConcluir,
   aoEditar,
   aoExcluir,
+  aoVerDetalhes,
+  limite,
+  reiniciar,
 }) {
+  const [pagina, setPagina] = useState(1);
+  useEffect(() => { setPagina(1); }, [reiniciar]);
+  const totalPaginas = limite === 'todas' ? 1 : Math.max(1, Math.ceil(tarefas.length / Number(limite)));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const inicio = limite === 'todas' ? 0 : (paginaAtual - 1) * Number(limite);
+  const visiveis = limite === 'todas' ? tarefas : tarefas.slice(inicio, inicio + Number(limite));
+  const fim = Math.min(inicio + visiveis.length, tarefas.length);
+
   return (
     <section
       className={`${styles.painel} ${classe || ''}`}
@@ -280,7 +302,7 @@ function PainelTarefas({
         </p>
       ) : (
         <ul className={styles.listaTarefas}>
-          {tarefas.map((tarefa) => (
+          {visiveis.map((tarefa) => (
             <LinhaTarefa
               key={tarefa.id}
               tarefa={tarefa}
@@ -288,17 +310,28 @@ function PainelTarefas({
               aoConcluir={aoConcluir}
               aoEditar={aoEditar}
               aoExcluir={aoExcluir}
+              aoVerDetalhes={aoVerDetalhes}
             />
           ))}
         </ul>
       )}
 
-      <span
-        className={styles.pontinhosPainel}
-        aria-hidden="true"
-      >
-        •••
-      </span>
+      {!carregando && tarefas.length > 0 && (
+        <div className={styles.paginacao} aria-label={`Paginação: ${titulo}`}>
+          <span aria-live="polite">{inicio + 1}–{fim} de {tarefas.length}</span>
+          {limite !== 'todas' && totalPaginas > 1 && (
+            <div className={styles.botoesPaginacao}>
+              <button type="button" disabled={paginaAtual <= 1}
+                onClick={() => setPagina(paginaAtual - 1)}
+                aria-label={`Página anterior de ${titulo}`}>Anterior</button>
+              <span>Página {paginaAtual} de {totalPaginas}</span>
+              <button type="button" disabled={paginaAtual >= totalPaginas}
+                onClick={() => setPagina(paginaAtual + 1)}
+                aria-label={`Próxima página de ${titulo}`}>Próxima</button>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -311,12 +344,14 @@ export default function PaginaTarefas() {
   const [salvando, setSalvando] = useState(false);
   const [ocupada, setOcupada] = useState(null);
   const [erro, setErro] = useState('');
+  const [tarefaSelecionada, setTarefaSelecionada] = useState(null);
 
   const [filtroPrioridade, setFiltroPrioridade] =
     useState('todas');
 
   const [ordenacao, setOrdenacao] =
     useState('criacao');
+  const [limite, setLimite] = useState('5');
 
   const [formularioAberto, setFormularioAberto] =
     useState(false);
@@ -349,14 +384,8 @@ export default function PaginaTarefas() {
     setCarregando(true);
     setErro('');
 
-    const parametros = new URLSearchParams();
-
-    parametros.set('ordenar', ordenacao);
-
     try {
-      const resposta = await chamarApi(
-        `/tarefas?${parametros.toString()}`
-      );
+      const resposta = await chamarApi('/tarefas');
 
       if (!Array.isArray(resposta)) {
         throw new Error(
@@ -376,7 +405,7 @@ export default function PaginaTarefas() {
     } finally {
       setCarregando(false);
     }
-  }, [ordenacao, router]);
+  }, [router]);
 
   useEffect(() => {
     carregarTarefas();
@@ -419,13 +448,27 @@ export default function PaginaTarefas() {
       tarefa.data_entrega &&
       String(tarefa.data_entrega).slice(0, 10) < dataDeHoje;
 
-    const listaConcluidas = tarefas.filter(
+    // A API atual retorna todas as tarefas; a ordenação acontece no navegador.
+    const ordemPrioridade = { Alta: 0, Média: 1, Baixa: 2 };
+    const tarefasOrdenadas = [...tarefas].sort((a, b) => {
+      const prazoA = a.data_entrega ? String(a.data_entrega).slice(0, 10) : '9999-99-99';
+      const prazoB = b.data_entrega ? String(b.data_entrega).slice(0, 10) : '9999-99-99';
+      const recentes = (Date.parse(b.criado_em) || 0) - (Date.parse(a.criado_em) || 0) || (b.id || 0) - (a.id || 0);
+      if (ordenacao === 'prazo') return prazoA.localeCompare(prazoB) || recentes;
+      if (ordenacao === 'importancia') {
+        return ((ordemPrioridade[a.prioridade] ?? 3) - (ordemPrioridade[b.prioridade] ?? 3))
+          || prazoA.localeCompare(prazoB) || recentes;
+      }
+      return recentes;
+    });
+
+    const listaConcluidas = tarefasOrdenadas.filter(
       (tarefa) => tarefa.status === 'Concluída'
     );
 
-    const listaAtrasadas = tarefas.filter(estaAtrasada);
+    const listaAtrasadas = tarefasOrdenadas.filter(estaAtrasada);
 
-    const listaAFazer = tarefas.filter(
+    const listaAFazer = tarefasOrdenadas.filter(
       (tarefa) =>
         tarefa.status !== 'Concluída' &&
         !estaAtrasada(tarefa)
@@ -456,7 +499,7 @@ export default function PaginaTarefas() {
           )
         : 0 ,
     };
-  }, [tarefas, dataDeHoje, filtroPrioridade]);
+  }, [tarefas, dataDeHoje, filtroPrioridade, ordenacao]);
 
   function abrirFormulario() {
     setTarefaEmEdicao(null);
@@ -594,7 +637,7 @@ export default function PaginaTarefas() {
     );
 
     if (!confirmado) {
-      return;
+      return 'cancelada';
     }
 
     setOcupada(tarefa.id);
@@ -605,8 +648,10 @@ export default function PaginaTarefas() {
       });
 
       await carregarTarefas();
+      return 'excluida';
     } catch (falha) {
       tratarFalha(falha);
+      return 'erro';
     } finally {
       setOcupada(null);
     }
@@ -619,7 +664,7 @@ export default function PaginaTarefas() {
       <div className={styles.faixaFiltro}>
         <div className={styles.filtroInterno}>
           <span className={styles.filtroRotulo}>
-            Filtrar por:
+            Priorizar:
           </span>
 
           <button
@@ -654,7 +699,7 @@ export default function PaginaTarefas() {
           <div
             className={styles.grupoFiltro}
             role="group"
-            aria-label="Filtrar por prioridade"
+            aria-label="Colocar prioridade primeiro"
           >
             <button
               type="button"
@@ -689,6 +734,16 @@ export default function PaginaTarefas() {
               </button>
             ))}
           </div>
+
+          <label className={styles.selecaoQuantidade}>
+            <span>Tarefas por quadro</span>
+            <select value={limite} onChange={(evento) => setLimite(evento.target.value)}>
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="todas">Todas</option>
+            </select>
+          </label>
 
           <label className={styles.selecaoOrdenar}>
             <span>Ordenar por</span>
@@ -750,12 +805,15 @@ export default function PaginaTarefas() {
             titulo="A fazer"
             vazio="Sua lista está vazia. Adicione uma tarefa para começar."
             tarefas={aFazer}
+              limite={limite}
+              reiniciar={`${filtroPrioridade}-${ordenacao}-${limite}`}
             carregando={carregando}
             classe={styles.painelAFazer}
             ocupada={ocupada}
             aoConcluir={alternarConclusao}
             aoEditar={editarTarefa}
             aoExcluir={excluirTarefa}
+              aoVerDetalhes={setTarefaSelecionada}
             extra={
               <button
                 type="button"
@@ -773,28 +831,47 @@ export default function PaginaTarefas() {
               titulo="Atrasadas"
               vazio="Nenhuma tarefa atrasada."
               tarefas={atrasadas}
+              limite={limite}
+              reiniciar={`${filtroPrioridade}-${ordenacao}-${limite}`}
               carregando={carregando}
               classe={styles.painelAtrasadas}
               ocupada={ocupada}
               aoConcluir={alternarConclusao}
               aoEditar={editarTarefa}
               aoExcluir={excluirTarefa}
+              aoVerDetalhes={setTarefaSelecionada}
             />
 
             <PainelTarefas
               titulo="Concluídas"
               vazio="As tarefas concluídas aparecem aqui."
               tarefas={concluidas}
+              limite={limite}
+              reiniciar={`${filtroPrioridade}-${ordenacao}-${limite}`}
               carregando={carregando}
               classe={styles.painelConcluidas}
               ocupada={ocupada}
               aoConcluir={alternarConclusao}
               aoEditar={editarTarefa}
               aoExcluir={excluirTarefa}
+              aoVerDetalhes={setTarefaSelecionada}
             />
           </div>
         </div>
       </main>
+
+      {tarefaSelecionada && (
+        <DetalhesTarefa
+          tarefa={tarefaSelecionada}
+          aoFechar={() => setTarefaSelecionada(null)}
+          aoEditar={() => {
+            const tarefa = tarefaSelecionada;
+            setTarefaSelecionada(null);
+            editarTarefa(tarefa);
+          }}
+          aoExcluir={() => excluirTarefa(tarefaSelecionada)}
+        />
+      )}
 
       {formularioAberto ? (
         <div

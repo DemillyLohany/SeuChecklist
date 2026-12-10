@@ -8,48 +8,34 @@ const recursos = [
   {
     href: '/tarefas',
     imagem: '/feature-organize.png',
-    descricao: 'Ilustração de organização',
+    descricaoImagem: 'Ilustração de organização',
     classe: styles.sage,
-    titulo: <>Organização</>,
+    titulo: 'Organização',
+    descricao: 'Adicione suas atividades e acompanhe o que falta fazer.',
   },
   {
     href: '/tarefas',
     imagem: '/feature-pomodoro.png',
-    descricao: 'Ilustração do método Pomodoro',
+    descricaoImagem: 'Ilustração do método Pomodoro',
     classe: styles.peach,
-    titulo: (
-      <>
-        Método
-        <br />
-        Pomodoro
-      </>
-    ),
+    titulo: 'Método Pomodoro',
+    descricao: 'Use o temporizador para organizar seu tempo de estudo ou trabalho.',
   },
   {
     href: '/tarefas',
     imagem: '/feature-prioritize.png',
-    descricao: 'Ilustração de priorização',
+    descricaoImagem: 'Ilustração de priorização',
     classe: styles.lilac,
-    titulo: (
-      <>
-        Priorização
-        <br />
-        de tarefas
-      </>
-    ),
+    titulo: 'Priorização de tarefas',
+    descricao: 'Defina a prioridade das suas atividades.',
   },
   {
     href: '/dashboard',
     imagem: '/feature-reports.png',
-    descricao: 'Ilustração de relatório',
+    descricaoImagem: 'Ilustração de relatório',
     classe: styles.blue,
-    titulo: (
-      <>
-        Relatório de
-        <br />
-        tarefas
-      </>
-    ),
+    titulo: 'Relatório de tarefas',
+    descricao: 'Acompanhe as informações das suas tarefas.',
   },
 ];
 
@@ -71,23 +57,53 @@ export default function Home() {
         </section>
 
         <section
-          className={styles.featureGrid}
-          aria-label="Recursos do SeuChecklist"
+          className={styles.boasVindas}
+          aria-labelledby="titulo-boas-vindas"
         >
-          {recursos.map((recurso) => (
-            <Link
-              key={recurso.imagem}
-              className={`${styles.featureCard} ${recurso.classe}`}
-              href={recurso.href}
-            >
-              <img
-                src={recurso.imagem}
-                alt={recurso.descricao}
-              />
+          <div>
+            <h1 id="titulo-boas-vindas">
+              Suas tarefas em um só lugar
+            </h1>
 
-              <strong>{recurso.titulo}</strong>
-            </Link>
-          ))}
+            <p>
+              Adicione atividades, acompanhe os prazos e veja o que
+              já concluiu.
+            </p>
+          </div>
+
+          <Link href="/tarefas" className={styles.botaoTarefas}>
+            Ir para tarefas
+            <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+
+        <section
+          className={styles.recursos}
+          aria-labelledby="titulo-recursos"
+        >
+          <h2 id="titulo-recursos" className={styles.tituloRecursos}>
+            Conheça os recursos
+          </h2>
+
+          <div className={styles.featureGrid}>
+            {recursos.map((recurso) => (
+              <Link
+                key={recurso.imagem}
+                className={`${styles.featureCard} ${recurso.classe}`}
+                href={recurso.href}
+              >
+                <img
+                  src={recurso.imagem}
+                  alt={recurso.descricaoImagem}
+                />
+
+                <div className={styles.textoCard}>
+                  <strong>{recurso.titulo}</strong>
+                  <p>{recurso.descricao}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </section>
       </main>
 

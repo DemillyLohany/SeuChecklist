@@ -32,12 +32,70 @@
   object-fit: cover;
   object-position: center;
 }
+.boasVindas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
+  padding: 22px 26px;
+  border: 1px solid #d5c3d2;
+  border-radius: 16px;
+  background: #f8f4f7;
+}
+
+.boasVindas h1 {
+  margin: 0;
+  color: #45213a;
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  line-height: 1.2;
+}
+
+.boasVindas p {
+  margin: 8px 0 0;
+  color: #665b65;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.botaoTarefas {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 17px;
+  border-radius: 12px;
+  background: #6f3c60;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.botaoTarefas:hover {
+  background: #5d3151;
+}
+
+.botaoTarefas:focus-visible {
+  outline: 3px solid #6f3c60;
+  outline-offset: 3px;
+}
+
+.recursos {
+  margin-top: 38px;
+}
+
+.tituloRecursos {
+  margin: 0 0 18px;
+  color: #45213a;
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+}
 
 .featureGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  margin-top: 42px;
 }
 
 .featureCard {
@@ -49,7 +107,7 @@
   overflow: hidden;
   border: 1px solid #b99f96;
   border-radius: 14px;
-  color: #965247;
+  color: #6b423c;
   text-align: left;
   text-decoration: none;
   box-shadow: 0 2px 5px #54231318;
@@ -77,14 +135,22 @@
   object-position: left center;
 }
 
-.featureCard strong {
-  font-size: clamp(1.15rem, 1.6vw, 1.55rem);
-  line-height: 1.12;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-shadow:
-    1px 1px #f4e7e1,
-    -1px -1px #f4e7e1;
+.textoCard {
+  min-width: 0;
+}
+
+.textoCard strong {
+  display: block;
+  color: #864d43;
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+  line-height: 1.2;
+}
+
+.textoCard p {
+  margin: 8px 0 0;
+  color: #584b49;
+  font-size: 0.9rem;
+  line-height: 1.4;
 }
 
 .sage {
@@ -135,15 +201,25 @@
     min-height: 0;
   }
 
+  .boasVindas {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .recursos {
+    margin-top: 28px;
+  }
+
   .featureGrid {
     gap: 12px;
-    margin-top: 24px;
   }
 
   .featureCard {
-    min-height: 100px;
+    min-height: 120px;
     gap: 12px;
-    padding: 10px 14px;
+    padding: 12px 14px;
   }
 
   .featureCard img {
@@ -151,7 +227,17 @@
     height: 72px;
   }
 
-  .featureCard strong {
-    font-size: 0.7rem;
+  .textoCard strong {
+    font-size: 0.95rem;
+  }
+
+  .textoCard p {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .featureGrid {
+    grid-template-columns: 1fr;
   }
 }

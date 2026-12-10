@@ -21,8 +21,12 @@ O sistema consiste em uma aplicação web para gerenciamento de tarefas e produt
 
 ##
 
+## comando para gerar uma chave aleatória: python -c "import secrets; print(secrets.token_hex(32))"
+
+## copie a chave para o arquivo .env e atribua a chave: "SECRET_KEY=chave"
+
 ## rodar o backend (/backend): uvicorn app:app --reload
-## rodar o frontend (/frontend2): npm run dev
+## rodar o frontend (/frontend2): npm run dev (se não der certo, utilize antes o seguinte comando no terminal: npm install)
 
 ## instalar bibliotecas: pip install fastapi bcrypt "uvicorn[standard]" sqlmodel bcrypt pydantic-settings python-multipart alembic  Pillow
 

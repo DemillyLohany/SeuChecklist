@@ -118,7 +118,16 @@ export default function Pomodoro() {
               onClick={alternar}
               aria-label={fim !== null ? 'Pausar' : 'Iniciar'}
             >
-              {fim !== null ? '❚❚' : '▶'}
+              {fim !== null ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="7" y="5" width="4" height="14" rx="1" />
+                  <rect x="13" y="5" width="4" height="14" rx="1" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5.5v13L19 12z" />
+                </svg>
+              )}
             </button>
 
             <button

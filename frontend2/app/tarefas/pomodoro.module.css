@@ -68,6 +68,10 @@
 }
 
 .acoes button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
   width: 32px;
   height: 32px;
   border: 1px solid #b88ab5;
@@ -136,3 +140,5 @@
     border-radius: 0;
   }
 }
+.acoes button svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+.acoes button:focus-visible { outline: 3px solid #6f3c60; outline-offset: 2px; }
