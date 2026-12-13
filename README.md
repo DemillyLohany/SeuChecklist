@@ -23,7 +23,7 @@ O sistema consiste em uma aplicação web para gerenciamento de tarefas e produt
 
 ## comando para gerar uma chave aleatória: python -c "import secrets; print(secrets.token_hex(32))"
 
-## copie a chave para o arquivo .env e atribua a chave: "SECRET_KEY=chave"
+## copie a chave para o arquivo .env (deve ser criado na raiz do projeto) e atribua a chave: "SECRET_KEY=chave"
 
 ## rodar o backend (/backend): uvicorn app:app --reload
 ## rodar o frontend (/frontend2): npm run dev (se não der certo, utilize antes o seguinte comando no terminal: npm install)
