@@ -418,8 +418,6 @@ export default function Perfil() {
             >
               <div className={styles.fundoPerfil}>
                 <div className={styles.informacoes}>
-                  <h1 id="titulo-perfil">Meu perfil</h1>
-
                   {mensagem && (
                     <p
                       className={
@@ -436,7 +434,7 @@ export default function Perfil() {
                       {mensagem}
                     </p>
                   )}
-
+                  <h1>Meu Perfil</h1>
                   <form
                     className={styles.formulario}
                     onSubmit={salvarPerfil}
@@ -547,7 +545,7 @@ export default function Perfil() {
                           <button
                             className={styles.botaoPrincipal}
                             type="button"
-                            onClick={iniciarEdicao}
+                            onClick={() => router.push('/perfil/editar')}
                           >
                             Editar perfil
                           </button>
@@ -574,8 +572,6 @@ export default function Perfil() {
               className={styles.resumo}
               aria-labelledby="titulo-resumo"
             >
-              <h2 id="titulo-resumo">Resumo das tarefas</h2>
-
               {erroResumo ? (
                 <p className={styles.mensagemErro} role="status">
                   {erroResumo}

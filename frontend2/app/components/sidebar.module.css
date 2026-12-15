@@ -1,0 +1,228 @@
+
+
+.barraLateral {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 260px;
+  padding: 28px 18px;
+  background: #45213a;
+  color: #ffffff;
+  border-radius: 0 44px 44px 0;
+  box-sizing: border-box;
+}
+
+
+.marca {
+  display: block;
+  padding: 0 6px;
+}
+
+.marca img {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+
+.divisor {
+  width: 100%;
+  margin: 22px 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+
+.cartaoUsuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: inherit;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  transition: background 0.2s ease;
+}
+
+.cartaoUsuario:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  background: #d9d3d8;
+  border-radius: 50%;
+}
+
+.avatar svg {
+  width: 30px;
+  height: 30px;
+  fill: #ffffff;
+}
+
+.dadosUsuario {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.legenda {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.nomeUsuario {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 34px;
+}
+
+.tituloSecao {
+  margin: 0 0 8px 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+.linkMenu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 12px;
+  color: #ffffff;
+  font-size: 13px;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+}
+
+.linkMenu:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.linkAtivo {
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.iconeMenu {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+
+.iconeMenu svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iconeVazado {
+  fill: #45213a;
+  stroke: #45213a;
+}
+
+
+.atalho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  color: #45213a;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.atalho:hover {
+  filter: brightness(0.96);
+  transform: translateX(3px);
+}
+
+.iconeAtalho {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.iconeAtalho svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #45213a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.atalhoLilas {
+  background: #dccbdc;
+}
+
+.atalhoVerde {
+  background: #cbd8c9;
+}
+
+.atalhoAzul {
+  background: #cbd5ec;
+}
+
+.atalhoPessego {
+  background: #f1cbbd;
+}
+
+
+@media (max-width: 768px) {
+  .barraLateral {
+    width: 76px;
+    padding: 20px 10px;
+    border-radius: 0 28px 28px 0;
+  }
+
+  .marca,
+  .legenda,
+  .nomeUsuario,
+  .tituloSecao,
+  .rotulo {
+    display: none;
+  }
+
+  .cartaoUsuario {
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .linkMenu,
+  .atalho {
+    justify-content: center;
+    padding: 11px 0;
+  }
+}
+
+

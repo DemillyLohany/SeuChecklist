@@ -13,14 +13,28 @@
   padding: 38px 0 70px;
 }
 
+/* .areaPerfil {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 40px;
+  align-items: stretch;
+} */
+/* 
 .areaPerfil {
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   gap: 40px;
   align-items: stretch;
+} */
+.areaPerfil {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 275px;
+  gap: 40px;
+  align-items: stretch;
 }
-
 .cartaoPerfil {
   min-width: 0;
   padding: 24px;
@@ -35,7 +49,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: 28px; 
   padding: 40px;
   border-radius: 10px;
   background-color: #c2a6c0;
@@ -125,7 +139,7 @@
 }
 
 .botaoPrincipal {
-  background: #805276;
+  background: #bb98b8;
   color: #fff;
 }
 
@@ -168,7 +182,12 @@
   object-fit: cover;
 }
 
-.resumo {
+.avatar {
+  position: absolute;
+  top: 40px;
+  right: 180px;
+}
+/* .resumo {
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -178,6 +197,17 @@
   padding: 30px;
   border: 2px solid #bb98b8;
   border-radius: 12px;
+  background: #f7f5f6;
+} */
+.resumo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border: 2px solid #bb98b8;
+  border-radius: 35px;
   background: #f7f5f6;
 }
 
