@@ -1,13 +1,5 @@
 "use client";
 
-// Gráfico de barras: quantidade de tarefas concluídas por dia.
-// Coloque em: app/components/Grafico.jsx
-// O estilo fica em: app/components/Grafico.module.css
-// Dependência: npm install recharts
-//
-// Uso em qualquer página:
-//   <Grafico token={token} />
-// Props opcionais: diasIniciais (7), altura (300) e larguraMaxima (800).
 
 import { useEffect, useState } from "react";
 import {

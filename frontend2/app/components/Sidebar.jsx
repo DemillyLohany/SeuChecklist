@@ -51,10 +51,10 @@ const linksDoMenu = [
   },
 ];
 
-// Ajuste os href dos atalhos para as rotas reais do seu projeto.
+
 const atalhos = [
   {
-    href: '/pomodoro',
+    href: '/dashboard',
     rotulo: 'Método Pomodoro',
     cor: 'atalhoLilas',
     icone: (
@@ -65,7 +65,7 @@ const atalhos = [
     ),
   },
   {
-    href: '/organizacao',
+    href: '/tarefas',
     rotulo: 'Organização',
     cor: 'atalhoVerde',
     icone: (
@@ -75,7 +75,7 @@ const atalhos = [
     ),
   },
   {
-    href: '/relatorio',
+    href: '/tarefas',
     rotulo: 'Relatório de tarefas',
     cor: 'atalhoAzul',
     icone: (
@@ -86,7 +86,7 @@ const atalhos = [
     ),
   },
   {
-    href: '/priorizacao',
+    href: '/tarefas',
     rotulo: 'Priorização',
     cor: 'atalhoPessego',
     icone: (

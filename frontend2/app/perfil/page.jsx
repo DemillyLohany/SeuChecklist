@@ -201,6 +201,8 @@ export default function Perfil() {
   }, [carregarPerfil]);
 
   function iniciarEdicao() {
+    console.log('Clicou em Editar perfil');
+
     if (!usuario) {
       return;
     }
@@ -211,6 +213,7 @@ export default function Perfil() {
     setMensagem('');
     setTipoMensagem('');
     setEditando(true);
+    console.log('Editando:', true);
   }
 
   function cancelarEdicao() {
@@ -263,13 +266,12 @@ export default function Perfil() {
     }
   }
 
-  async function salvarPerfil(evento) {
-    evento.preventDefault();
-
-    //não salva enquanto a página está apenas em visualização.
+  async function salvarPerfil() {
     if (!editando || salvando || !usuario) {
       return;
     }
+
+    console.log('Salvando perfil...');
 
     const nomeAtualizado = nome.trim();
     const emailAtualizado = email.trim();
@@ -435,10 +437,11 @@ export default function Perfil() {
                     </p>
                   )}
                   <h1>Meu Perfil</h1>
-                  <form
+                  {/* <form
                     className={styles.formulario}
                     onSubmit={salvarPerfil}
-                  >
+                  > */}
+                  <div className={styles.formulario}>
                     <div className={styles.campo}>
                       <label htmlFor="perfil-nome">Nome</label>
 
@@ -523,8 +526,10 @@ export default function Perfil() {
                           </button>
 
                           <button
+                            id="botao-salvar-perfil"
                             className={styles.botaoPrincipal}
-                            type="submit"
+                            type="button"
+                            onClick={salvarPerfil}
                             disabled={salvando}
                           >
                             {salvando
@@ -545,14 +550,14 @@ export default function Perfil() {
                           <button
                             className={styles.botaoPrincipal}
                             type="button"
-                            onClick={() => router.push('/perfil/editar')}
+                            onClick={iniciarEdicao}
                           >
                             Editar perfil
                           </button>
                         </>
                       )}
                     </div>
-                  </form>
+                  </div>
                 </div>
 
                 <div className={styles.avatar}>
