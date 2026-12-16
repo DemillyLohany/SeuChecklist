@@ -436,7 +436,7 @@ export default function Perfil() {
                       {mensagem}
                     </p>
                   )}
-                  <h1>Meu Perfil</h1>
+                  <h1>Perfil</h1>
                   {/* <form
                     className={styles.formulario}
                     onSubmit={salvarPerfil}

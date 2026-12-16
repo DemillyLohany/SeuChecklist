@@ -8,60 +8,64 @@
 
 .conteudo {
   flex: 1;
-  width: min(1700px, calc(100% - 64px));
+  width: min(1800px, calc(100% - 64px));
   margin: 0 auto;
-  padding: 38px 0 70px;
+  padding: 24px 0 32px;
+
+  /*centraliza o conjunto do perfil no espaço disponível. */
+  display: flex;
+  align-items: center;
 }
+
+/*ajustes de proporção conforme o protótipo, sem mudar os dados do perfil. */
 .areaPerfil {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 275px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 3.4fr) minmax(260px, 1fr);
+  gap: 32px;
   align-items: stretch;
 }
+
 .cartaoPerfil {
   min-width: 0;
-  padding: 12px;
-  border-radius: 40px;
-  background: #d8cbd5;
+  padding: 24px;
   border: 2px solid #bb98b8;
-  box-shadow: 0 5px 18px rgba(69, 33, 58, 0.1);
+  border-radius: 60px;
+  background: #d8cbd5;
 }
 
 .fundoPerfil {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 480px;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(130px, 1fr);
   gap: 24px;
-  flex-wrap: nowrap;
-  width: 100%;
-  min-height: 460px;
-  box-sizing: border-box;
-  padding: 0 20px;
-  position: relative;
-  min-width: 0;
-  flex-wrap: wrap;
+  align-items: start;
 }
+
 .informacoes {
-  flex: 1 1 520px;
-  width: 100%;
-  max-width: 520px;
   min-width: 0;
-  padding: 36px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.76);
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px clamp(30px, 5vw, 75px) 30px;
+  border-radius: 38px;
+  background: #e8e3e7;
   box-sizing: border-box;
-  
 }
 
 .informacoes h1 {
-  margin: 0 0 28px;
-  color: #291c29;
+  margin: 0 0 18px;
+  color: #111111;
   text-align: center;
-  font-size: clamp(1.8rem, 2.5vw, 2.2rem);
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: clamp(1.8rem, 2.5vw, 2.6rem);
+  line-height: 1.15;
 }
 
 .formulario {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -74,24 +78,25 @@
 }
 
 .campo label {
-  color: #493744;
-  font-size: 0.9rem;
+  color: #222222;
+  font-size: 0.95rem;
 }
 
 .campo input {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  min-height: 58px;
   padding: 12px;
-  border: 1px solid #d4c9d2;
-  border-radius: 10px;
-  background: #e6e1e5;
+  border: 2px solid #bb98b8;
+  border-radius: 14px;
+  background: #ffffff;
   color: #2e252c;
   font: inherit;
 }
 
 .campo input:read-only {
-  background: #f8f5f7;
+  background: #ffffff;
 }
 
 .campo input:focus-visible {
@@ -109,17 +114,18 @@
 .botoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 8px;
+  gap: 24px;
+  margin-top: auto;
+  padding-top: 20px;
 }
 
 .botaoPrincipal,
 .botaoSecundario {
   flex: 1 1 140px;
-  min-height: 46px;
+  min-height: 50px;
   padding: 10px 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -153,13 +159,10 @@
 }
 
 .avatar {
-  align-self: center;
-  position: static;
-  flex: 0 0 130px;
-  margin-bottom: 18%;
-  margin-top: 0;
-  width: 130px;
-  height: 130px;
+  justify-self: center;
+  align-self: start;
+  width: clamp(120px, 9vw, 170px);
+  max-width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 50%;
@@ -179,9 +182,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 45px;
+  padding: 30px;
   border: 2px solid #bb98b8;
-  border-radius: 35px;
+  border-radius: 42px;
   background: #f7f5f6;
 }
 
@@ -195,17 +198,18 @@
 .listaResumo {
   width: min(100%, 360px);
   display: grid;
-  gap: 20px;
+  gap: 22px;
   margin: 0 auto;
 }
 
 .topicoResumo {
+  min-width: 0;
+  min-height: 80px;
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 80px;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: 20px;
 }
 
 .topicoResumo img {
@@ -223,6 +227,7 @@
 
 .topicoResumo p {
   margin: 2px 0 0;
+  overflow-wrap: anywhere;
 }
 
 .tarefasCriadas {
@@ -274,6 +279,7 @@
 @media (max-width: 950px) {
   .conteudo {
     width: calc(100% - 32px);
+    padding: 24px 0 40px;
   }
 
   .areaPerfil {
@@ -287,38 +293,51 @@
   }
 }
 
+@media (max-width: 700px) {
+  .cartaoPerfil {
+    padding: 16px;
+    border-radius: 32px;
+  }
+
+  .fundoPerfil {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .avatar {
+    grid-row: 1;
+    width: 130px;
+  }
+
+  .informacoes {
+    grid-row: 2;
+    min-height: 0;
+    padding: 24px;
+    border-radius: 24px;
+  }
+
+  .botoes {
+    margin-top: 8px;
+  }
+}
+
 @media (max-width: 600px) {
   .conteudo {
     width: calc(100% - 24px);
     padding: 20px 0 40px;
   }
 
-  .cartaoPerfil {
-    padding: 12px;
-  }
-
   .resumo {
     padding: 22px 16px;
+    border-radius: 28px;
   }
 
   .listaResumo {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 700px) {
-  .fundoPerfil {
-    flex-direction: column;
-    gap: 20px;
-    padding: 20px;
-  }
-
-  .informacoes {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-
-  .avatar {
-    align-self: center;
+  .botoes {
+    gap: 12px;
   }
 }

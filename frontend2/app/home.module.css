@@ -32,6 +32,7 @@
   object-fit: cover;
   object-position: center;
 }
+
 .boasVindas {
   display: flex;
   align-items: center;
@@ -239,5 +240,17 @@
 @media (max-width: 480px) {
   .featureGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+/*proporções da área principal próximas ao protótipo. */
+@media (min-width: 701px) {
+  .main {
+    width: calc(100% - 52px);
+    max-width: 1800px;
+  }
+
+  .hero {
+    border-radius: 2px;
   }
 }

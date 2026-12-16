@@ -45,16 +45,18 @@ const linksDoMenu = [
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
         <circle cx="12" cy="10" r="3" className={styles.iconeVazado} />
-        <path d="M6.5 18c1-2.5 3-3.5 5.5-3.5s4.5 1 5.5 3.5" className={styles.iconeVazado} />
+        <path
+          d="M6.5 18c1-2.5 3-3.5 5.5-3.5s4.5 1 5.5 3.5"
+          className={styles.iconeVazado}
+        />
       </svg>
     ),
   },
 ];
 
-
 const atalhos = [
   {
-    href: '/dashboard',
+    href: '/tarefas',
     rotulo: 'Método Pomodoro',
     cor: 'atalhoLilas',
     icone: (
@@ -75,7 +77,7 @@ const atalhos = [
     ),
   },
   {
-    href: '/tarefas',
+    href: '/dashboard',
     rotulo: 'Relatório de tarefas',
     cor: 'atalhoAzul',
     icone: (
@@ -174,7 +176,7 @@ export default function Sidebar({ foto }) {
           return;
         }
 
-        // Falha de conexão não é considerada logout.
+        //falha de conexão não é considerada logout.
         setSituacaoSessao('indisponivel');
       }
     }
@@ -295,7 +297,7 @@ export default function Sidebar({ foto }) {
 
         {atalhos.map((item) => (
           <Link
-            key={item.href}
+            key={item.rotulo}
             href={item.href}
             className={`${styles.atalho} ${styles[item.cor]}`}
           >
@@ -303,7 +305,9 @@ export default function Sidebar({ foto }) {
               {item.icone}
             </span>
 
-            <span className={styles.rotulo}>{item.rotulo}</span>
+            <span className={styles.rotulo}>
+              {item.rotulo}
+            </span>
           </Link>
         ))}
       </nav>

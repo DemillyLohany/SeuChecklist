@@ -14,137 +14,301 @@
 }
 
 .resumo {
-    width: 80%;
-    margin: 0 auto;
+  width: 80%;
+  margin: 0 auto;
 
-    display: grid;
-    gap: 20px;
-    align-items: center;
-    justify-items: center;
-    border-radius: 12px;
-    border: 2px solid #bb98b8;
-    background-color: #efefef;
-    padding: 20px;
-}
-
-.topicoresumo{
-    display: flex;
-    align-items: center;
-    border-radius: 12px;
-    padding: 15px 20px;
-    gap: 10px;
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+  border-radius: 12px;
+  border: 2px solid #bb98b8;
+  background-color: #efefef;
+  padding: 20px;
 }
 
-.topicosresumo{
-    display: flex;
-    gap: 30px;
-    flex-wrap: wrap;
-    justify-content: center;
+.topicoresumo {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  padding: 15px 20px;
+  gap: 10px;
 }
 
-.tarefascriadas{
-    background-color: #e2d9e1;
+.topicosresumo {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
-.tarefasconcluidas{
-    background-color: #d4e1d5;
+
+.tarefascriadas {
+  background-color: #e2d9e1;
 }
-.taxadeconclusao{
-    background-color: #d5dfe9;
+
+.tarefasconcluidas {
+  background-color: #d4e1d5;
 }
-.tarefaspendentes{
-    background-color: #f3d7c6;
+
+.taxadeconclusao {
+  background-color: #d5dfe9;
+}
+
+.tarefaspendentes {
+  background-color: #f3d7c6;
 }
 
 .imagemresumo img {
-    width: 50px;
-    height: 50px;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
-.caixadesempenho{
-    width: 40%;
+.caixadesempenho {
+  width: 40%;
 
-    display: grid;
-    gap: 20px;
-    align-items: center;
-    justify-items: center;
-    border-radius: 12px;
-    border: 2px solid #bb98b8;
-    background-color: #efefef;
-    padding: 20px;
-    flex: 2;
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+  border-radius: 12px;
+  border: 2px solid #bb98b8;
+  background-color: #efefef;
+  padding: 20px;
+  flex: 2;
 }
-.dadosdesempenho{
-    display: flex;
-    align-items: center;
-    border-radius: 12px;
-    padding: 15px 20px;
-    gap: 30px;
+
+.dadosdesempenho {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  padding: 15px 20px;
+  gap: 30px;
 }
 
 .imagemdesempenho img {
-    width: 70px;
-    height: 70px;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
-.frasedesempenho{
-    background-color: #e2d9e1;
-    padding: 20px 70px;
-    border-radius: 12px;
-    gap: 10px;
+.frasedesempenho {
+  background-color: #e2d9e1;
+  padding: 20px 70px;
+  border-radius: 12px;
+  gap: 10px;
 }
+
 /* .frasedesempenho p + p{
     margin-bottom: 15px;
 } */
 
-.caixafrasemotivacional{
-    width: 30%;
+.caixafrasemotivacional {
+  width: 30%;
 
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    justify-items: center;
-    border-radius: 12px;
-    background-color: #bb98b8;
-    padding: 20px;
-    flex: 1;
-}
-.frasemotivacional p{
-    color: #5e3b5b;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+  border-radius: 12px;
+  background-color: #bb98b8;
+  padding: 20px;
+  flex: 1;
 }
 
-.frasemotivacional{
-    gap: 50px;
+.frasemotivacional p {
+  color: #5e3b5b;
+}
+
+.frasemotivacional {
+  gap: 50px;
 }
 
 .imagemmotivacional img {
-    width: 70px;
-    height: 70px;
-    object-fit: cover;
-    flex-shrink: 0;
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
-.caixaquejuntadesempenhoemotivacao{
-    width: 80%;
-    margin: 0 auto;
-    display: flex;
-    gap: 30px;
+.caixaquejuntadesempenhoemotivacao {
+  width: 80%;
+  margin: 0 auto;
+  display: flex;
+  gap: 30px;
 }
 
 .graficocontainer {
-    width: 80%;
-    margin: 0 auto;
+  width: 80%;
+  margin: 0 auto;
 }
 
 .page {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 100vh;
-    padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px;
+}
+
+/*ajustes visuais do Dashboard, mantendo os dados e componentes existentes. */
+.wrapper {
+  background: #e9e6e8;
+  color: #291f27;
+}
+
+.page {
+  justify-content: flex-start;
+  gap: 22px;
+  padding: 32px 40px 48px;
+}
+
+.cabecalhoPagina {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.rotuloPagina {
+  color: #70446b;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.cabecalhoPagina h1 {
+  margin: 12px 0 8px;
+  color: #211b20;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.descricaoPagina {
+  color: #6f646d;
+  font-size: 0.95rem;
+}
+
+.resumo,
+.graficocontainer,
+.caixaquejuntadesempenhoemotivacao {
+  width: 100%;
+  max-width: 1320px;
+}
+
+.resumo {
+  gap: 20px;
+  padding: 22px;
+  background: #f7f5f6;
+}
+
+.topicosresumo {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.topicoresumo {
+  min-width: 0;
+  min-height: 90px;
+}
+
+.textosresumo {
+  min-width: 0;
+}
+
+.textosresumo h3 {
+  font-size: 1.25rem;
+}
+
+.textosresumo p {
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+
+.caixaquejuntadesempenhoemotivacao {
+  align-items: stretch;
+  gap: 22px;
+}
+
+.caixadesempenho,
+.caixafrasemotivacional {
+  width: auto;
+  min-width: 0;
+}
+
+.dadosdesempenho {
+  width: 100%;
+  gap: 18px;
+  padding: 0;
+}
+
+.frasedesempenho {
+  flex: 1;
+  padding: 18px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.caixafrasemotivacional {
+  justify-content: space-between;
+}
+
+.frasemotivacional {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+@media (max-width: 1100px) {
+  .topicosresumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caixaquejuntadesempenhoemotivacao {
+    flex-wrap: wrap;
+  }
+
+  .caixadesempenho,
+  .caixafrasemotivacional {
+    flex: 1 1 320px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 24px 16px 36px;
+  }
+
+  .topicosresumo {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dadosdesempenho {
+    flex-wrap: wrap;
+  }
+}
+
+.avisoDashboard,
+.erroDashboard {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.avisoDashboard {
+  background: #f7f5f6;
+  color: #493744;
+}
+
+.erroDashboard {
+  background: #fff1f0;
+  border: 1px solid #d58c89;
+  color: #842d28;
 }

@@ -118,7 +118,6 @@ export default function Cadastro() {
             />
 
             <div className={styles.imageOverlay} />
-
           </div>
 
           <div className={styles.formSide}>
@@ -131,7 +130,7 @@ export default function Cadastro() {
               id="cadastro-title"
               className={styles.title}
             >
-              Cadastre-se
+              Cadastre-se!
             </h1>
 
             {erro && (
@@ -149,20 +148,8 @@ export default function Cadastro() {
             >
               <input
                 className={styles.input}
-                type="text"
-                placeholder="Seu nome"
-                value={nome}
-                onChange={(event) =>
-                  setNome(event.target.value)
-                }
-                autoComplete="name"
-                required
-              />
-
-              <input
-                className={styles.input}
                 type="email"
-                placeholder="voce@email.com"
+                placeholder="Digite seu e-mail:"
                 value={email}
                 onChange={(event) =>
                   setEmail(event.target.value)
@@ -173,8 +160,20 @@ export default function Cadastro() {
 
               <input
                 className={styles.input}
+                type="text"
+                placeholder="Digite seu nome:"
+                value={nome}
+                onChange={(event) =>
+                  setNome(event.target.value)
+                }
+                autoComplete="name"
+                required
+              />
+
+              <input
+                className={styles.input}
                 type="password"
-                placeholder="Mínimo de 8 caracteres"
+                placeholder="Crie sua senha:"
                 value={senha}
                 onChange={(event) =>
                   setSenha(event.target.value)
