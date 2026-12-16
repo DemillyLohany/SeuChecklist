@@ -3,11 +3,11 @@
 import { useState, useEffect } from 'react';
 
 import styles from './dashboard.module.css';
-import Footer from '../components/footer';
 import Sidebar from '../components/Sidebar';
 import Grafico from '../components/Grafico'
 
 export default function Dashboard() {
+  const [usuario, setUsuario] = useState(null);
   const [dados, setDados] = useState(null);
   const [loading, setLoading] = useState(true);
   const [mensagem, setMensagem] = useState('');
@@ -29,6 +29,17 @@ export default function Dashboard() {
       return;
     }
     try {
+          const respostaPerfil = await fetch('http://localhost:8000/usuarios/me', {
+            headers: {
+              Authorization: `Bearer ${tokenSalvo}`,
+              Accept: 'application/json',
+            },
+          });
+
+          if (respostaPerfil.ok) {
+            const dadosPerfil = await respostaPerfil.json();
+            setUsuario(dadosPerfil);
+          }
         const response = await fetch('http://localhost:8000/tarefas/dashboard', {
           headers: {
             Authorization: `Bearer ${tokenSalvo}`,
@@ -54,7 +65,7 @@ export default function Dashboard() {
   }, []);
   return (
     <div className={styles.wrapper}>
-      <Sidebar />
+      <Sidebar foto={usuario?.foto} />
       <div className={styles.conteudo}>
         <main className={styles.page}>
           <div className={styles.resumo}>
@@ -141,7 +152,6 @@ export default function Dashboard() {
 
           
         </main>
-        <Footer />
       </div>
       </div>
   );

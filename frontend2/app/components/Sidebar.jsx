@@ -98,7 +98,7 @@ const atalhos = [
   },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ foto }) {
   const caminhoAtual = usePathname();
 
   const [situacaoSessao, setSituacaoSessao] =
@@ -233,11 +233,21 @@ export default function Sidebar() {
         className={styles.cartaoUsuario}
         href={situacaoSessao === 'deslogado' ? '/login' : '/perfil'}
       >
-        <span className={styles.avatar}>
+        {/* <span className={styles.avatar}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="9" r="4" />
             <path d="M4 21c1-5 4-7 8-7s7 2 8 7z" />
           </svg>
+        </span> */}
+        <span className={styles.avatar}>
+          {foto ? (
+            <img src={foto} alt="Foto de perfil" />
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="9" r="4" />
+              <path d="M4 21c1-5 4-7 8-7s7 2 8 7z" />
+            </svg>
+          )}
         </span>
 
         <span className={styles.dadosUsuario}>

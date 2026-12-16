@@ -16,12 +16,12 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 275px;
-  gap: 40px;
+  gap: 20px;
   align-items: stretch;
 }
 .cartaoPerfil {
   min-width: 0;
-  padding: 24px;
+  padding: 12px;
   border-radius: 40px;
   background: #d8cbd5;
   border: 2px solid #bb98b8;
@@ -29,27 +29,29 @@
 }
 
 .fundoPerfil {
-  position: relative;
-  min-height: 460px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 40px;
-  padding: 40px;
-  border-radius: 40px;
-  background-color: #d8cbd5;
-  /* background-image: url('/imagens/fundo_perfil.png'); */
-  background-position: center;
-  background-size: cover;
+  gap: 24px;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-height: 460px;
+  box-sizing: border-box;
+  padding: 0 20px;
+  position: relative;
+  min-width: 0;
+  flex-wrap: wrap;
 }
-
 .informacoes {
-  flex: 1 1 400px;
+  flex: 1 1 520px;
   width: 100%;
   max-width: 520px;
+  min-width: 0;
   padding: 36px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.76);
+  box-sizing: border-box;
+  
 }
 
 .informacoes h1 {
@@ -151,13 +153,17 @@
 }
 
 .avatar {
+  align-self: center;
+  position: static;
   flex: 0 0 130px;
+  margin-bottom: 18%;
+  margin-top: 0;
   width: 130px;
   height: 130px;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  border: 4px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
-  background: #f3eaf1;
+  box-sizing: border-box;
 }
 
 .avatar img {
@@ -165,12 +171,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.avatar {
-  position: absolute;
-  top: 40px;
-  right: 180px;
 }
 
 .resumo {
@@ -297,30 +297,28 @@
     padding: 12px;
   }
 
-  .fundoPerfil {
-    min-height: 0;
-    flex-direction: column-reverse;
-    padding: 24px 14px;
-  }
-
-  .informacoes {
-    flex: auto;
-    box-sizing: border-box;
-    width: 100%;
-    padding: 24px 18px;
-  }
-
-  .avatar {
-    flex-basis: 110px;
-    width: 110px;
-    height: 110px;
-  }
-
   .resumo {
     padding: 22px 16px;
   }
 
   .listaResumo {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .fundoPerfil {
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .informacoes {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .avatar {
+    align-self: center;
   }
 }
