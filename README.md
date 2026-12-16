@@ -1,4 +1,4 @@
-# SeuChecklist - Gerenciador de tarefas
+# SeuChecklist: Sistema Web de Gerenciamento de Tarefas e Produtividade
 
 ## Integrantes: Camila Thaís Silva Medeiros, Demilly Lohany Gonçalves de Medeiros e Filipe Silva Souza Marcelino
 
