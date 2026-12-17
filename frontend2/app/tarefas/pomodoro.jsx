@@ -1,194 +1,35 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+
+import {
+  usePomodoro,
+} from '../components/PomodoroProvider';
+
 import styles from './pomodoro.module.css';
 
-const TEMPOS_INICIAIS = {
-  foco: 25,
-  pausa: 5,
-};
-
 export default function Pomodoro() {
-  const [modo, setModo] = useState('foco');
-  const [tempos, setTempos] = useState(TEMPOS_INICIAIS);
-  const [segundos, setSegundos] = useState(
-    TEMPOS_INICIAIS.foco * 60
-  );
-  const [fim, setFim] = useState(null);
-  const [aviso, setAviso] = useState('');
-  const [somAtivo, setSomAtivo] = useState(true);
-  const [mensagemAtiva, setMensagemAtiva] = useState(true);
   const [configurando, setConfigurando] = useState(false);
 
-  const audioRef = useRef(null);
-  const terminouRef = useRef(false);
-
-  function prepararSom() {
-    try {
-      const AudioContexto =
-        window.AudioContext || window.webkitAudioContext;
-
-      if (!AudioContexto) return;
-
-      if (!audioRef.current) {
-        audioRef.current = new AudioContexto();
-      }
-
-      if (audioRef.current.state === 'suspended') {
-        audioRef.current.resume().catch(() => {});
-      }
-    } catch {
-    }
-  }
-
-  function tocarSom() {
-    try {
-      const audio = audioRef.current;
-
-      if (!audio || audio.state !== 'running') return;
-
-      const inicio = audio.currentTime;
-
-      [0, 0.35].forEach((atraso) => {
-        const oscilador = audio.createOscillator();
-        const volume = audio.createGain();
-
-        oscilador.type = 'sine';
-        oscilador.frequency.value = 660;
-
-        volume.gain.setValueAtTime(
-          0.0001,
-          inicio + atraso
-        );
-
-        volume.gain.exponentialRampToValueAtTime(
-          0.18,
-          inicio + atraso + 0.03
-        );
-
-        volume.gain.exponentialRampToValueAtTime(
-          0.0001,
-          inicio + atraso + 0.25
-        );
-
-        oscilador.connect(volume);
-        volume.connect(audio.destination);
-
-        oscilador.start(inicio + atraso);
-        oscilador.stop(inicio + atraso + 0.26);
-      });
-    } catch {
-    }
-  }
-
-  useEffect(() => {
-    if (fim === null) return undefined;
-
-    function atualizar() {
-      const restante = Math.max(
-        0,
-        Math.ceil((fim - Date.now()) / 1000)
-      );
-
-      setSegundos(restante);
-
-      if (restante === 0 && !terminouRef.current) {
-        terminouRef.current = true;
-        setFim(null);
-
-        if (mensagemAtiva) {
-          setAviso(
-            modo === 'foco'
-              ? 'O tempo de foco terminou. Você pode começar uma pausa.'
-              : 'O tempo de pausa terminou. Você pode voltar ao foco.'
-          );
-        }
-
-        if (somAtivo) {
-          tocarSom();
-        }
-      }
-    }
-
-    atualizar();
-
-    const intervalo = window.setInterval(
-      atualizar,
-      250
-    );
-
-    return () => window.clearInterval(intervalo);
-  }, [fim, modo, mensagemAtiva, somAtivo]);
-
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.close().catch(() => {});
-      }
-    };
-  }, []);
-
-  function escolherModo(novoModo) {
-    setFim(null);
-    setModo(novoModo);
-    setSegundos(tempos[novoModo] * 60);
-    setAviso('');
-    terminouRef.current = false;
-  }
-
-  function alternar() {
-    if (fim !== null) {
-      setSegundos(
-        Math.max(
-          0,
-          Math.ceil((fim - Date.now()) / 1000)
-        )
-      );
-
-      setFim(null);
-    } else {
-      prepararSom();
-
-      const restante =
-        segundos || tempos[modo] * 60;
-
-      terminouRef.current = false;
-      setSegundos(restante);
-      setAviso('');
-      setFim(Date.now() + restante * 1000);
-    }
-  }
-
-  function reiniciar() {
-    setFim(null);
-    setSegundos(tempos[modo] * 60);
-    setAviso('');
-    terminouRef.current = false;
-  }
-
-  function atualizarTempo(tipo, valor) {
-    const minutos = Number(valor);
-
-    if (
-      !Number.isInteger(minutos) ||
-      minutos < 1 ||
-      minutos > 180
-    ) {
-      return;
-    }
-
-    setTempos((atual) => ({
-      ...atual,
-      [tipo]: minutos,
-    }));
-
-    if (tipo === modo) {
-      setFim(null);
-      setSegundos(minutos * 60);
-      setAviso('');
-      terminouRef.current = false;
-    }
-  }
+  const {
+    modo,
+    tempos,
+    segundos,
+    fim,
+    aviso,
+    setAviso,
+    somAtivo,
+    setSomAtivo,
+    mensagemAtiva,
+    setMensagemAtiva,
+    alarmeAtivo,
+    restaurado,
+    prepararSom,
+    escolherModo,
+    alternar,
+    reiniciar,
+    atualizarTempo,
+  } = usePomodoro();
 
   const minutos = String(
     Math.floor(segundos / 60)
@@ -213,6 +54,7 @@ export default function Pomodoro() {
             type="button"
             aria-pressed={modo === 'foco'}
             onClick={() => escolherModo('foco')}
+            disabled={!restaurado || alarmeAtivo}
           >
             Foco
           </button>
@@ -221,6 +63,7 @@ export default function Pomodoro() {
             type="button"
             aria-pressed={modo === 'pausa'}
             onClick={() => escolherModo('pausa')}
+            disabled={!restaurado || alarmeAtivo}
           >
             Pausa
           </button>
@@ -239,6 +82,7 @@ export default function Pomodoro() {
             <button
               type="button"
               onClick={alternar}
+              disabled={!restaurado || alarmeAtivo}
               aria-label={
                 fim !== null ? 'Pausar' : 'Iniciar'
               }
@@ -270,6 +114,7 @@ export default function Pomodoro() {
             <button
               type="button"
               onClick={reiniciar}
+              disabled={!restaurado || alarmeAtivo}
               aria-label="Reiniciar"
             >
               ↺
@@ -351,6 +196,7 @@ export default function Pomodoro() {
                 min="1"
                 max="180"
                 value={tempos.foco}
+                disabled={!restaurado || alarmeAtivo}
                 onChange={(evento) =>
                   atualizarTempo(
                     'foco',
@@ -376,6 +222,7 @@ export default function Pomodoro() {
                 min="1"
                 max="180"
                 value={tempos.pausa}
+                disabled={!restaurado || alarmeAtivo}
                 onChange={(evento) =>
                   atualizarTempo(
                     'pausa',
@@ -397,6 +244,7 @@ export default function Pomodoro() {
               <input
                 type="checkbox"
                 checked={mensagemAtiva}
+                disabled={!restaurado}
                 onChange={(evento) => {
                   setMensagemAtiva(evento.target.checked);
 
@@ -412,6 +260,7 @@ export default function Pomodoro() {
               <input
                 type="checkbox"
                 checked={somAtivo}
+                disabled={!restaurado || alarmeAtivo}
                 onChange={(evento) => {
                   setSomAtivo(evento.target.checked);
 

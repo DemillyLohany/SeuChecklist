@@ -268,7 +268,13 @@ function PainelTarefas({
   reiniciar,
 }) {
   const [pagina, setPagina] = useState(1);
-  useEffect(() => { setPagina(1); }, [reiniciar]);
+  const [reiniciarAnterior, setReiniciarAnterior] = useState(reiniciar);
+
+  if (reiniciar !== reiniciarAnterior) {
+    setReiniciarAnterior(reiniciar);
+    setPagina(1);
+  }
+
   const totalPaginas = limite === 'todas' ? 1 : Math.max(1, Math.ceil(tarefas.length / Number(limite)));
   const paginaAtual = Math.min(pagina, totalPaginas);
   const inicio = limite === 'todas' ? 0 : (paginaAtual - 1) * Number(limite);
@@ -408,7 +414,9 @@ export default function PaginaTarefas() {
   }, [router]);
 
   useEffect(() => {
-    carregarTarefas();
+    queueMicrotask(() => {
+      carregarTarefas();
+    });
   }, [carregarTarefas]);
 
   useEffect(() => {
@@ -497,7 +505,7 @@ export default function PaginaTarefas() {
         ? Math.round(
             (listaConcluidas.length / tarefas.length) * 100
           )
-        : 0 ,
+        : 0,
     };
   }, [tarefas, dataDeHoje, filtroPrioridade, ordenacao]);
 
@@ -805,15 +813,15 @@ export default function PaginaTarefas() {
             titulo="A fazer"
             vazio="Sua lista está vazia. Adicione uma tarefa para começar."
             tarefas={aFazer}
-              limite={limite}
-              reiniciar={`${filtroPrioridade}-${ordenacao}-${limite}`}
+            limite={limite}
+            reiniciar={`${filtroPrioridade}-${ordenacao}-${limite}`}
             carregando={carregando}
             classe={styles.painelAFazer}
             ocupada={ocupada}
             aoConcluir={alternarConclusao}
             aoEditar={editarTarefa}
             aoExcluir={excluirTarefa}
-              aoVerDetalhes={setTarefaSelecionada}
+            aoVerDetalhes={setTarefaSelecionada}
             extra={
               <button
                 type="button"

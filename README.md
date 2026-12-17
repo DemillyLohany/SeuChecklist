@@ -21,19 +21,33 @@ O sistema consiste em uma aplicação web para gerenciamento de tarefas e produt
 
 ##
 
-## 1. comando para gerar uma chave aleatória: python -c "import secrets; print(secrets.token_hex(32))"
+## 1. Criar e ativar o ambiente virtual (dentro de /backend):
+# python -m venv .venv
+# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
+# Windows (CMD): .venv\Scripts\activate.bat
+# Linux/macOS: source .venv/bin/activate
 
-## 2. copie a chave para o arquivo .env (deve ser criado na raiz do projeto) e atribua a chave: "SECRET_KEY=chave"
+## 2. Comando para gerar uma chave aleatória (se ainda não tiver o .env):
+# python -c "import secrets; print(secrets.token_hex(32))"
 
-## 3. Instalar as dependências e criar as tabelas (dentro de \SeuChecklist):
-# pip install -r requirements.txt
-# alembic upgrade head
+## 3. Copie a chave para o arquivo .env (na raiz \SeuChecklist) e atribua a chave: SECRET_KEY=chave
 
-## 4. rodar o backend (/backend): uvicorn app:app --reload
+## 4. Instalar as dependências (dentro de /backend, com o .venv ativado):
+# python -m pip install -r requirements.txt
+# (Para testes também: python -m pip install -r requirements-dev.txt)
 
-## 5. Subir o frontend (em outro terminal, dentro de /frontend2): 
+## 5. Criar/atualizar as tabelas (voltar para a raiz \SeuChecklist, mantendo o .venv ativado):
+# cd ..
+# python -m alembic upgrade head
+
+## 6. Rodar o backend (voltar para /backend):
+# cd backend
+# python -m uvicorn app:app --reload
+# Documentação da API: http://localhost:8000/docs
+
+## 7. Subir o frontend (em outro terminal, dentro de /frontend2):
 # npm install
-# npm run dev 
+# npm run dev
 
-## 6. link pro navegador: http://localhost:3000
+## 8. Link pro navegador: http://localhost:3000
 

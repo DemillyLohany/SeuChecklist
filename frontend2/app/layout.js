@@ -1,5 +1,9 @@
 import './globals.css';
 
+import {
+  PomodoroProvider,
+} from './components/PomodoroProvider';
+
 export const metadata = {
   title: 'SeuChecklist',
   description: 'Organize seu dia com mais leveza.',
@@ -15,7 +19,11 @@ export default function RootLayout({ children }) {
         />
       </head>
 
-      <body>{children}</body>
+      <body>
+        <PomodoroProvider>
+          {children}
+        </PomodoroProvider>
+      </body>
     </html>
   );
 }

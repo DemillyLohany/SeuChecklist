@@ -1,104 +1,180 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import styles from './dashboard.module.css';
 import Sidebar from '../components/Sidebar';
-import Grafico from '../components/Grafico'
+import Grafico from '../components/Grafico';
 
 const enderecoApi =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
+/*
+ * A leitura do token é feita como uma fonte externa ao React.
+ * O valor inicial no servidor é null porque localStorage só existe
+ * no navegador.
+ */
+function observarToken(callback) {
+  window.addEventListener('storage', callback);
+
+  return () => {
+    window.removeEventListener('storage', callback);
+  };
+}
+
+function obterToken() {
+  return window.localStorage.getItem('access_token');
+}
+
+function obterTokenNoServidor() {
+  return null;
+}
+
 export default function Dashboard() {
-  const [usuario, setUsuario] = useState(null);
-  const [dados, setDados] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [mensagem, setMensagem] = useState('');
-  // const [token, setToken] = useState(undefined);
-  const [token, setToken] = useState(null);
+  const token = useSyncExternalStore(
+    observarToken,
+    obterToken,
+    obterTokenNoServidor
+  );
+
+  /*
+   * O resultado fica associado ao token usado na consulta.
+   * Enquanto não houver resultado para o token atual, a tela
+   * permanece em carregamento.
+   */
+  const [resultado, setResultado] = useState(null);
 
   useEffect(() => {
-    setToken(localStorage.getItem('access_token'));
-  }, []);
-
-  async function carregarDashboard() {
-    // const token = localStorage.getItem('access_token')
-    const tokenSalvo = localStorage.getItem('access_token');
-    setToken(tokenSalvo);
-    setLoading(true);
-    setMensagem('');
-    setDados(null);
-
-    if (!tokenSalvo) {
-      setMensagem('Faça login novamente, a sua sessão expirou!');
-      setLoading(false);
-      return;
+    if (!token) {
+      return undefined;
     }
 
-    try {
-      const respostaPerfil = await fetch(
-        `${enderecoApi}/usuarios/me`,
-        {
-          headers: {
-            Authorization: `Bearer ${tokenSalvo}`,
-            Accept: 'application/json',
-          },
-        }
-      );
+    const controle = new AbortController();
 
-      if (respostaPerfil.ok) {
-        const dadosPerfil = await respostaPerfil.json();
-        setUsuario(dadosPerfil);
-      }
+    async function carregarDashboard() {
+      let usuario = null;
 
-      const response = await fetch(
-        `${enderecoApi}/tarefas/dashboard`,
-        {
-          headers: {
-            Authorization: `Bearer ${tokenSalvo}`,
-            Accept: 'application/json',
-          },
-        }
-      );
-
-      const resultado = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        setMensagem('Não foi possível carregar o Dashboard.');
-        return;
-      }
-
-      const camposNumericos = [
-        'total',
-        'concluidas',
-        'taxa_conclusao',
-        'pendentes',
-      ];
-
-      const dadosValidos =
-        resultado &&
-        camposNumericos.every(
-          (campo) =>
-            typeof resultado[campo] === 'number' &&
-            Number.isFinite(resultado[campo])
+      try {
+        const respostaPerfil = await fetch(
+          `${enderecoApi}/usuarios/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/json',
+            },
+            signal: controle.signal,
+          }
         );
 
-      if (!dadosValidos) {
-        setMensagem('Não foi possível carregar o Dashboard.');
-        return;
+        if (respostaPerfil.ok) {
+          usuario = await respostaPerfil.json();
+        }
+
+        const response = await fetch(
+          `${enderecoApi}/tarefas/dashboard`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/json',
+            },
+            signal: controle.signal,
+          }
+        );
+
+        const dados = await response
+          .json()
+          .catch(() => null);
+
+        if (!response.ok) {
+          if (!controle.signal.aborted) {
+            setResultado({
+              token,
+              usuario,
+              dados: null,
+              mensagem:
+                'Não foi possível carregar o Dashboard.',
+            });
+          }
+
+          return;
+        }
+
+        const camposNumericos = [
+          'total',
+          'concluidas',
+          'taxa_conclusao',
+          'pendentes',
+        ];
+
+        const dadosValidos =
+          dados &&
+          camposNumericos.every(
+            (campo) =>
+              typeof dados[campo] === 'number' &&
+              Number.isFinite(dados[campo])
+          );
+
+        if (!dadosValidos) {
+          if (!controle.signal.aborted) {
+            setResultado({
+              token,
+              usuario,
+              dados: null,
+              mensagem:
+                'Não foi possível carregar o Dashboard.',
+            });
+          }
+
+          return;
+        }
+
+        if (!controle.signal.aborted) {
+          setResultado({
+            token,
+            usuario,
+            dados,
+            mensagem: '',
+          });
+        }
+      } catch {
+        if (!controle.signal.aborted) {
+          setResultado({
+            token,
+            usuario,
+            dados: null,
+            mensagem:
+              'Não foi possível conectar ao servidor.',
+          });
+        }
       }
-
-      setDados(resultado);
-    } catch {
-      setMensagem('Não foi possível conectar ao servidor.');
-    } finally {
-      setLoading(false);
     }
-  }
 
-  useEffect(() => {
     carregarDashboard();
-  }, []);
+
+    return () => {
+      controle.abort();
+    };
+  }, [token]);
+
+  const resultadoAtual =
+    resultado?.token === token
+      ? resultado
+      : null;
+
+  const usuario = resultadoAtual?.usuario ?? null;
+  const dados = resultadoAtual?.dados ?? null;
+
+  const loading = Boolean(
+    token && !resultadoAtual
+  );
+
+  const mensagem = !token
+    ? 'Faça login novamente, a sua sessão expirou!'
+    : resultadoAtual?.mensagem ?? '';
 
   return (
     <div className={styles.wrapper}>
@@ -111,7 +187,9 @@ export default function Dashboard() {
               Dashboard &amp; Relatório
             </p>
 
-            <h1>Olá, {usuario?.nome || 'usuário'}!</h1>
+            <h1>
+              Olá, {usuario?.nome || 'usuário'}!
+            </h1>
 
             <p className={styles.descricaoPagina}>
               Acompanhe seu desempenho e sua produtividade.
@@ -119,11 +197,17 @@ export default function Dashboard() {
           </header>
 
           {loading ? (
-            <p className={styles.avisoDashboard} role="status">
+            <p
+              className={styles.avisoDashboard}
+              role="status"
+            >
               Carregando...
             </p>
           ) : mensagem ? (
-            <p className={styles.erroDashboard} role="alert">
+            <p
+              className={styles.erroDashboard}
+              role="alert"
+            >
               {mensagem}
             </p>
           ) : dados ? (
@@ -156,13 +240,13 @@ export default function Dashboard() {
                     <div className={styles.imagemresumo}>
                       <img
                         src="/imagens/tarefasconcluidas.png"
-                        alt="Ícone de tarefas concluidas"
+                        alt="Ícone de tarefas concluídas"
                       />
                     </div>
 
                     <div className={styles.textosresumo}>
                       <h3>{dados.concluidas}</h3>
-                      <p>Tarefas concluidas</p>
+                      <p>Tarefas concluídas</p>
                     </div>
                   </div>
 
@@ -200,15 +284,15 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* <div style={{width: '100%'}}> */}
-                {/* {token && <Grafico token={token} />} */}
-              {/* </div> */}
-
               <div className={styles.graficocontainer}>
                 {token && <Grafico token={token} />}
               </div>
 
-              <div className={styles.caixaquejuntadesempenhoemotivacao}>
+              <div
+                className={
+                  styles.caixaquejuntadesempenhoemotivacao
+                }
+              >
                 <div className={styles.caixadesempenho}>
                   <div className={styles.titulodesempenho}>
                     <h3>Análise do seu desempenho</h3>
@@ -217,7 +301,8 @@ export default function Dashboard() {
                   <div className={styles.dadosdesempenho}>
                     <div className={styles.frasedesempenho}>
                       <p>
-                        Você concluiu {dados.taxa_conclusao}% das suas tarefas.
+                        Você concluiu {dados.taxa_conclusao}%
+                        das suas tarefas.
                       </p>
 
                       <br />
@@ -246,7 +331,8 @@ export default function Dashboard() {
                 <div className={styles.caixafrasemotivacional}>
                   <div className={styles.frasemotivacional}>
                     <p>
-                      Pequenas ações diárias levam a grandes conquistas!
+                      Pequenas ações diárias levam a grandes
+                      conquistas!
                     </p>
                   </div>
 
@@ -260,7 +346,10 @@ export default function Dashboard() {
               </div>
             </>
           ) : (
-            <p className={styles.erroDashboard} role="alert">
+            <p
+              className={styles.erroDashboard}
+              role="alert"
+            >
               Não foi possível carregar o Dashboard.
             </p>
           )}

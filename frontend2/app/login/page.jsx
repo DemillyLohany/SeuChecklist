@@ -8,6 +8,9 @@ import styles from './login.module.css';
 import Footer from '../components/footer';
 import Header from '../components/header';
 
+const enderecoApi =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 export default function Login() {
   const router = useRouter();
 
@@ -29,7 +32,7 @@ export default function Login() {
       dadosFormulario.append('username', email);
       dadosFormulario.append('password', senha);
 
-      const response = await fetch('http://localhost:8000/login', {
+      const response = await fetch(`${enderecoApi}/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',

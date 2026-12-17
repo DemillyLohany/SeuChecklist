@@ -197,7 +197,9 @@ export default function Perfil() {
   }, [router]);
 
   useEffect(() => {
-    carregarPerfil();
+    queueMicrotask(() => {
+      carregarPerfil();
+    });
   }, [carregarPerfil]);
 
   function iniciarEdicao() {

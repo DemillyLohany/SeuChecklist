@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+
 import styles from './editar.module.css';
 import Header from '../../components/header';
 import Footer from '../../components/footer';
+
+const enderecoApi =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 export default function EditarPerfil() {
   const router = useRouter();
@@ -16,52 +20,70 @@ export default function EditarPerfil() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    carregarPerfil();
-  }, []);
+    const controle = new AbortController();
 
-  async function carregarPerfil() {
-    const token = localStorage.getItem('access_token');
+    async function carregarPerfil() {
+      const token = localStorage.getItem('access_token');
 
-    // Se não houver token, redireciona pro login
-    if (!token) {
-      router.push('/login');
-      return;
-    }
-
-    try {
-      const response = await fetch('http://localhost:8000/usuarios/me', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const dados = await response.json();
-
-      if (response.ok) {
-        setNome(dados.nome || '');
-        setEmail(dados.email || '');
-      } else {
-        if (response.status === 401) {
-          localStorage.removeItem('access_token');
-          router.push('/login');
-          return;
-        }
-        setMensagem(dados.detail || 'Erro ao carregar dados do usuário.');
+      //se não houver token, redireciona para o login.
+      if (!token) {
+        router.push('/login');
+        return;
       }
-    } catch (erro) {
-      console.error('Erro de conexão:', erro);
-      setMensagem('Não foi possível conectar ao servidor.');
-    } finally {
-      setLoading(false);
+
+      try {
+        const response = await fetch(
+          `${enderecoApi}/usuarios/me`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controle.signal,
+          }
+        );
+
+        const dados = await response.json();
+
+        if (controle.signal.aborted) return;
+
+        if (response.ok) {
+          setNome(dados.nome || '');
+          setEmail(dados.email || '');
+        } else {
+          if (response.status === 401) {
+            localStorage.removeItem('access_token');
+            router.push('/login');
+            return;
+          }
+
+          setMensagem(
+            dados.detail || 'Erro ao carregar dados do usuário.'
+          );
+        }
+      } catch (erro) {
+        if (controle.signal.aborted) return;
+
+        console.error('Erro de conexão:', erro);
+        setMensagem('Não foi possível conectar ao servidor.');
+      } finally {
+        if (!controle.signal.aborted) {
+          setLoading(false);
+        }
+      }
     }
-  }
+
+    carregarPerfil();
+
+    return () => {
+      controle.abort();
+    };
+  }, [router]);
 
   async function salvar(e) {
     e.preventDefault();
     setMensagem('');
     setSucesso(false);
 
-    // Validação simples
     if (nome.trim().length < 3) {
       setMensagem('O nome deve ter pelo menos 3 caracteres.');
       return;
@@ -70,28 +92,32 @@ export default function EditarPerfil() {
     const token = localStorage.getItem('access_token');
 
     try {
-      const response = await fetch('http://localhost:8000/usuarios/', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          nome,
-          email,
-        }),
-      });
+      const response = await fetch(
+        `${enderecoApi}/usuarios/`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            nome,
+            email,
+          }),
+        }
+      );
 
       const dados = await response.json();
 
       if (response.ok) {
         setSucesso(true);
         setMensagem('Perfil atualizado com sucesso!');
+
         setTimeout(() => {
           router.push('/perfil');
         }, 1500);
       } else {
-        // Trata erro de email duplicado ou validação
+        //trata erro de e-mail duplicado ou validação.
         if (typeof dados.detail === 'string') {
           setMensagem(dados.detail);
         } else if (Array.isArray(dados.detail)) {
@@ -110,11 +136,13 @@ export default function EditarPerfil() {
     return (
       <div className={styles.wrapper}>
         <Header />
+
         <div className={styles.page}>
           <div className={styles.card}>
             <p>Carregando dados...</p>
           </div>
         </div>
+
         <Footer />
       </div>
     );
@@ -123,14 +151,20 @@ export default function EditarPerfil() {
   return (
     <div className={styles.wrapper}>
       <Header />
-      
+
       <div className={styles.page}>
         <div className={styles.card}>
           <h1>Editar Perfil</h1>
 
-          {/* Exibição de mensagem de erro ou sucesso */}
+          {/*exibição de mensagem de erro ou sucesso. */}
           {mensagem && (
-            <div className={sucesso ? styles.sucessoMessage || 'mensagem-sucesso' : 'error-message'}>
+            <div
+              className={
+                sucesso
+                  ? styles.sucessoMessage || 'mensagem-sucesso'
+                  : 'error-message'
+              }
+            >
               {mensagem}
             </div>
           )}
@@ -156,7 +190,11 @@ export default function EditarPerfil() {
 
             <div className={styles.botoes}>
               <button type="submit">Salvar</button>
-              <button type="button" onClick={() => router.push('/perfil')}>
+
+              <button
+                type="button"
+                onClick={() => router.push('/perfil')}
+              >
                 Cancelar
               </button>
             </div>

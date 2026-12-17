@@ -8,6 +8,9 @@ import styles from './cadastro.module.css';
 import Header from '../components/header';
 import Footer from '../components/footer';
 
+const enderecoApi =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 export default function Cadastro() {
   const router = useRouter();
 
@@ -40,7 +43,7 @@ export default function Cadastro() {
 
     try {
       const resposta = await fetch(
-        'http://127.0.0.1:8000/usuarios',
+        `${enderecoApi}/usuarios`,
         {
           method: 'POST',
           headers: {
